@@ -91,6 +91,10 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 
 1. A TikTok feed with the profile and the video grid.
 2. The profile header: picture, name, share button, counts and biography.
+3. Block settings, General tab: choose which parts of the profile to show.
+4. Block settings, General tab: videos per page, columns and gaps.
+5. Block settings, Style tab: share button padding and colors.
+6. Block settings, Style tab: Load More button colors and padding.
 
 == Changelog ==
 
