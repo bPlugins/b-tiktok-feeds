@@ -1,0 +1,51 @@
+import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { __ } from '@wordpress/i18n';
+
+// The video player in a dialog. The TikTok player loads only when a visitor opens a video.
+const Lightbox = ({ videos, index, doc, onClose, onChange }) => {
+	const closeRef = useRef(null);
+	const handlers = useRef({ onClose, onChange });
+	handlers.current = { onClose, onChange };
+
+	useEffect(() => {
+		const win = doc.defaultView;
+		const onKey = e => {
+			if ('Escape' === e.key) {
+				handlers.current.onClose();
+			} else if ('ArrowRight' === e.key) {
+				handlers.current.onChange(1);
+			} else if ('ArrowLeft' === e.key) {
+				handlers.current.onChange(-1);
+			}
+		};
+		const overflow = doc.body.style.overflow;
+
+		win.addEventListener('keydown', onKey);
+		doc.body.style.overflow = 'hidden';
+		closeRef.current?.focus();
+
+		return () => {
+			win.removeEventListener('keydown', onKey);
+			doc.body.style.overflow = overflow;
+		};
+	}, [doc]);
+
+	const video = videos[index];
+	if (!video) {
+		return null;
+	}
+
+	return createPortal(<div className='ttpLightbox' role='dialog' aria-modal='true' aria-label={__('TikTok video', 'b-tiktok-feed')} onClick={e => e.target === e.currentTarget && onClose()}>
+		<button type='button' className='ttpLightboxClose' ref={closeRef} onClick={onClose} aria-label={__('Close', 'b-tiktok-feed')}>&times;</button>
+
+		{videos.length > 1 && <button type='button' className='ttpLightboxNav prev' onClick={() => onChange(-1)} aria-label={__('Previous video', 'b-tiktok-feed')}>&#8249;</button>}
+
+		<div className='ttpLightboxContent'>
+			<iframe key={video.id} title={video.title || __('TikTok video', 'b-tiktok-feed')} src={`https://www.tiktok.com/embed/v2/${String(video.id).replace(/\D/g, '')}?lang=en-US&embedFrom=oembed`} allow='encrypted-media; fullscreen' allowFullScreen />
+		</div>
+
+		{videos.length > 1 && <button type='button' className='ttpLightboxNav next' onClick={() => onChange(1)} aria-label={__('Next video', 'b-tiktok-feed')}>&#8250;</button>}
+	</div>, doc.body);
+};
+export default Lightbox;

@@ -1,0 +1,13 @@
+// The same checks as includes/attributes.php: values that go into the <style> element must match their type.
+const isColor = value => 'string' === typeof value && ('' === value.trim() || /^#[0-9a-f]{3,8}$/i.test(value.trim()) || /^(rgb|hsl)a?\(\s*[0-9.%\s,/]+\)$/i.test(value.trim()) || /^[a-z]{3,20}$/i.test(value.trim()));
+const isLength = value => /^-?\d*\.?\d+(px|%|em|rem|vw|vh)?$/.test(String(value ?? '').trim());
+
+export const color = (value, fallback = '') => (isColor(value) ? value.trim() : fallback);
+export const length = (value, fallback = '0') => (isLength(value) ? String(value).trim() : fallback);
+export const box = (value, fallback = '0') => ['top', 'right', 'bottom', 'left'].map(side => length(value?.[side], fallback)).join(' ');
+export const colors = (value) => ({ color: color(value?.color), bg: color(value?.bg) });
+export const alignment = value => (['flex-start', 'center', 'flex-end'].includes(value) ? value : 'center');
+export const cssId = value => String(value ?? '').replace(/[^A-Za-z0-9-]/g, '');
+
+// A link from the TikTok API is used only if it is an https address.
+export const safeUrl = value => ('string' === typeof value && /^https:\/\//i.test(value) ? value : undefined);

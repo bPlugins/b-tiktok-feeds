@@ -1,0 +1,201 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "ttp/tiktok-player",
+	"title": "B TikTok Feed",
+	"version": "1.1.0",
+	"description": "Embed Tiktok feed in your website",
+	"category": "widgets",
+	"keywords": [
+		"tiktok",
+		"feed",
+		"tiktok gallery"
+	],
+	"textdomain": "b-tiktok-feed",
+	"attributes": {
+		"align": {
+			"type": "string"
+		},
+		"cId": {
+			"type": "string",
+			"default": ""
+		},
+		"videosLists": {
+			"type": "object",
+			"default": {
+				"desktop": 9,
+				"tablet": 5,
+				"mobile": 2
+			}
+		},
+		"isProfile": {
+			"type": "boolean",
+			"default": true
+		},
+		"profilebgColor": {
+			"type": "string",
+			"default": "#000"
+		},
+		"globalPColor": {
+			"type": "string",
+			"default": "#fff"
+		},
+		"profileAlignment": {
+			"type": "string",
+			"default": "center"
+		},
+		"profilePadding": {
+			"type": "object",
+			"default": {
+				"top": "10px",
+				"right": "20px",
+				"bottom": "10px",
+				"left": "20px"
+			}
+		},
+		"displayNameColor": {
+			"type": "string",
+			"default": "#fff"
+		},
+		"btnPadding": {
+			"type": "object",
+			"default": {
+				"top": "4px",
+				"right": "8px",
+				"bottom": "4px",
+				"left": "8px"
+			}
+		},
+		"sharebtnColors": {
+			"type": "object",
+			"default": {
+				"color": "#fff",
+				"bg": "#ff3b5c"
+			}
+		},
+		"sharebtnHoverColors": {
+			"type": "object",
+			"default": {
+				"color": "#fff",
+				"bg": "#000"
+			}
+		},
+		"countNumColor": {
+			"type": "string",
+			"default": "#fff"
+		},
+		"TextColor": {
+			"type": "string",
+			"default": "#ffffffbf"
+		},
+		"bioColor": {
+			"type": "string",
+			"default": "#fff"
+		},
+		"isProfileImg": {
+			"type": "boolean",
+			"default": true
+		},
+		"isDisplayName": {
+			"type": "boolean",
+			"default": true
+		},
+		"isShareBtn": {
+			"type": "boolean",
+			"default": true
+		},
+		"isFollowing": {
+			"type": "boolean",
+			"default": true
+		},
+		"isFollowers": {
+			"type": "boolean",
+			"default": true
+		},
+		"isTotalLike": {
+			"type": "boolean",
+			"default": true
+		},
+		"isBio": {
+			"type": "boolean",
+			"default": true
+		},
+		"layoutColors": {
+			"type": "object",
+			"default": {
+				"bg": "",
+				"color": ""
+			}
+		},
+		"loadMoreBtnColors": {
+			"type": "object",
+			"default": {
+				"color": "#fff",
+				"bg": "#fe2c55"
+			}
+		},
+		"loadMoreBtnHoverColors": {
+			"type": "object",
+			"default": {
+				"color": "#000",
+				"bg": "#fff"
+			}
+		},
+		"overlyIcon": {
+			"type": "object",
+			"default": {
+				"size": 18
+			}
+		},
+		"viewLoadBtnPadding": {
+			"type": "object",
+			"default": {
+				"top": "6px",
+				"right": "12px",
+				"bottom": "6px",
+				"left": "12px"
+			}
+		},
+		"columns": {
+			"type": "object",
+			"default": {
+				"desktop": 3,
+				"tablet": 2,
+				"mobile": 1
+			}
+		},
+		"columnGap": {
+			"type": "string",
+			"default": "30px"
+		},
+		"rowGap": {
+			"type": "string",
+			"default": "30px"
+		},
+		"authorized": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"align": [
+			"wide",
+			"full"
+		],
+		"html": false
+	},
+	"example": {
+		"attributes": {}
+	},
+	"editorScript": [
+		"file:./index.js",
+		"b-tiktok-feed-data"
+	],
+	"editorStyle": "file:./index.css",
+	"style": "file:./view.css",
+	"render": "file:./render.php",
+	"viewScript": [
+		"file:./view.js",
+		"b-tiktok-feed-data"
+	]
+}

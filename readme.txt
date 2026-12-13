@@ -1,0 +1,256 @@
+=== Feeds for TikTok – Display Video Feeds in Grid Layouts ===
+Contributors: bplugins, abuhayat, btechnologies
+Donate link: https://www.buymeacoffee.com/abuhayat
+Tags: block, tiktok, feed, tiktok gallery, tiktok video
+Requires at least: 6.5
+Tested up to: 7.2
+Stable tag: 1.1.0
+Requires PHP: 7.4
+License: GPLv3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
+
+Show your TikTok profile and videos on your website with a block.
+
+== Description ==
+
+Feeds for TikTok is a block that shows your TikTok profile and your latest videos on your WordPress site. Visitors watch a video in a lightbox without leaving the page.
+
+[Demos](https://wptiktokfeed.com/#demos) | [Documentation](https://wptiktokfeed.com/docs) | [Support](https://wordpress.org/support/plugin/b-tiktok-feed/)
+
+The block reads your videos through TikTok's official API after you connect your TikTok account. See **External Services** below for what is sent to each service, and when.
+
+= Quick start tutorial =
+https://www.youtube.com/watch?v=8BRnf0wbbdQ
+
+= Features =
+
+- **Connect your TikTok account**, remove the connection, and clear the cache from the block settings.
+- **Profile**: show or hide the whole profile, the profile picture, the name, the share button, the following, followers and likes counts, and the biography.
+- **Profile style**: alignment, background color, text color and padding.
+- **Share button**: padding, colors and hover colors.
+- **Videos per page**, set for desktop, tablet and mobile.
+- **Columns** for desktop, tablet and mobile, with a column gap and a row gap.
+- **Like, comment and view counts** on each video.
+- **Lightbox**: click a video to play it, with Previous and Next buttons and keyboard support.
+- **Load More** button, with colors, hover colors and padding.
+- **Gallery colors** and the overlay icon size.
+
+= Feeds for TikTok Pro =
+
+Feeds for TikTok Pro is a separate plugin, part of the [My Social Feeds](https://bplugins.com/products/tiktok-feed/pricing/) bundle. It adds:
+
+- Slider and Masonry layouts.
+- Card and Compact profile layouts.
+- Ready-made patterns.
+- A shortcode, to show a feed outside the block editor.
+- Video image ratio, overlay colors, and hiding the like, comment and view counts.
+- Video details next to the video in the lightbox.
+- A View on TikTok button, and hiding the Load More button or changing its text.
+- Typography for the name, share button, counts, biography and buttons.
+- Your own cache time for the profile and the videos.
+
+== Installation ==
+
+= From the WordPress dashboard =
+1. Go to **Plugins → Add New**.
+2. Search for "Feeds for TikTok".
+3. Click **Install Now**, then **Activate**.
+
+= Manually =
+1. Download the plugin zip file and upload the `b-tiktok-feed` folder to the `/wp-content/plugins/` directory.
+2. Activate the plugin through the **Plugins** screen in WordPress.
+
+= Getting started =
+1. Open a post or page in the block editor, click **+** and add the **B TikTok Feed** block.
+2. In the block settings, click **Add TikTok Account**, log in to TikTok and allow access. You come back to the editor when it is done.
+3. Choose what to show, the columns and the colors, then publish.
+
+== Frequently Asked Questions ==
+
+= Is Feeds for TikTok free? =
+
+Yes. Everything described above is free. Feeds for TikTok Pro is a separate plugin with the extra features listed under "Feeds for TikTok Pro".
+
+= How often are the videos updated? =
+
+The videos are kept for an hour and the profile for five hours, then read from TikTok again. **Clear Cache** in the block settings reads them again right away.
+
+= Does it work with any WordPress theme? =
+
+Yes, it works with any standard WordPress theme.
+
+= Where can I get support? =
+
+Ask on the [support forum](https://wordpress.org/support/plugin/b-tiktok-feed/).
+
+= Where do I report security bugs found in this plugin? =
+
+Please report security bugs found in the source code of the Feeds for TikTok plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/9e5fbc26-6328-4012-8bcb-4447159584af). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+
+== Screenshots ==
+
+1. Setting-1
+2. Setting-2
+3. Profile masonry (Pro)
+4. Default profile slider horizontal (Pro)
+5. Default profile slider landscape (Pro)
+6. Default profile slider square (Pro)
+7. Default profile slider vertical (Pro)
+8. Horizontal profile default center (Pro)
+9. Landscape profile default center (Pro)
+10. Portrait profile default center
+11. Profile default center
+12. Vertical profile default center (Pro)
+
+== Changelog ==
+
+= 1.1.0 - 13 December, 2026 =
+* Update: Removed the usage-data opt-in and the upgrade prompts. The options and the shortcode that only Pro offers are no longer in this plugin; blocks saved with them show the default design.
+* Update: The lightbox is now part of the plugin. The TikTok player loads only when a visitor opens a video.
+* Update: TikTok's embed script is no longer loaded on every page.
+* Update: The block's scripts and styles load only on pages that show the block, and no longer change the rest of the page or the editor.
+* Update: The block uses the block API version 3.
+* Fix: The video cache works again, and its keys and lifetimes can no longer be chosen by a visitor.
+* Fix: Every style setting is checked before it is used on the page.
+* Fix: After connecting a TikTok account, the tokens are removed from the address bar.
+* Fix: The plugin works on PHP 7.4 and later without notices.
+
+= 1.0.25 - 18 Jan, 2026 =
+* The broken access control vulnerability has been fixed.
+
+= 1.0.24 - 20 Dec, 2025 =
+* Nonce Verify admin_init;
+
+= 1.0.23 - 18 Nov, 2025 =
+* Solved Patchstack vulnerability issues;
+
+= 1.0.22 - 11 Aug, 2025 = 
+* The Broken Access Control vulnerability has been resolved;
+
+= 1.0.21 - 18 April, 2025 =
+* Compatible with WordPress 6.8.
+
+= 1.0.20 - 11 April, 2025 =
+* Some problem fixed;
+
+= 1.0.19 - 19 Feb, 2025 =
+* ShortCode problem fixed;
+
+= 1.0.18 - 17 Dec, 2024 =
+* singleton patterns added.
+
+= 1.0.17 - 23 Nov, 2024 =
+* _load_textdomain_just_in_time notice solved
+
+= 1.0.16 - 1 Oct, 24 =
+* Good news! The pro features are now available on Freemius.
+
+= 1.0.15 - 28 Sept, 24 =
+* Several issues resolved.
+
+= 1.0.14- 11 June, 24 =
+* Support all domain names before "wp-admin"
+
+= 1.0.13- 25 March, 24 =
+* Added option to show/hide video info in Masonry layout videos
+
+= 1.0.12- 7 march,24 =
+* Tiktok API Problem solved
+
+= 1.0.11- 5 Feb,24 =
+* TikTok API version update
+
+= 1.0.10- 9 Nov,23 =
+* WordPress version update
+
+= 1.0.9 - 18 sept 2023 = 
+* This plugin is in conflict with another plugin; we are currently working on fixing it 
+
+= 1.0.8 =
+* Some issues have been resolved
+
+= 1.0.7 =
+* View on TikTok button show/hide option
+* Modal content show/hide option
+* Layout select an option
+* Three types of layout: Default, Slider, Masonry
+* You can set the feed image ratio to one of the five types: Landscape, Horizontal, Square, Vertical, an
+* Gallery background color set
+* Overlay color set
+* Content icon size set
+* Button typography, colors, padding set option
+* Pattern set option
+
+= 1.0.6 =
+* Title and Description responsive device added
+
+= 1.0.5 =
+* Feeds are set according to the device option add
+
+= 1.0.4 =
+* ShortCode option add 
+
+= 1.0.3 =
+* Share button and load more button color option update
+
+= 1.0.2 =
+* Implement licenses System
+
+= 1.0.1 =
+* TikTok feed videos and profile Cache time set option
+* Video per page option problem fix
+* All color option reset problem fix
+
+= 1.0.0 =
+* Initial Release
+
+== Upgrade Notice ==
+
+= 1.1.0 =
+The options that only Pro offers, the shortcode and the usage-data opt-in are removed. Blocks saved with Pro options show the default design.
+
+== Source Code ==
+
+The plugin's source code is public on GitHub: [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds). The source of this version is at tag [v1.1.0](https://github.com/bPlugins/b-tiktok-feeds/tree/v1.1.0).
+
+The JavaScript and CSS in `build/` are compiled from the `src/` folder, which is also included in the plugin. To build them yourself (Node.js 20 or newer):
+
+1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.1.0` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) at tag `v2.3.0` into a folder named `bpl-tools` next to it.
+2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
+3. In the `b-tiktok-feed` folder, run `npm install --legacy-peer-deps`, then `npm run build`.
+
+The build uses [@wordpress/scripts](https://www.npmjs.com/package/@wordpress/scripts) (webpack). The release contains every file the build writes.
+
+== External Services ==
+
+Feeds for TikTok reads your videos from the services below. Each one is contacted only for the reason described, and never just because the plugin is active. Requests made by your server carry the User-Agent `FeedsForTikTok/<version>`, so your site's address is not sent in it; like any web request, they tell the service your server's IP address.
+
+= TikTok API (your profile and videos) =
+Used only after a site administrator connects a TikTok account with **Add TikTok Account** in the block settings.
+
+* **What is sent:** your server sends your TikTok access token to TikTok and asks for your profile (name, picture, biography, counts) and your latest videos (cover picture, title, link and counts), with the number of videos to show and, for Load More, TikTok's position in the list. No data about your users or your visitors is sent.
+* **When:** when a page with the block is viewed, or the block is opened in the editor, and the profile kept by the plugin is older than five hours or the videos are older than an hour; when a visitor clicks **Load More**; and after you click **Clear Cache**. **Remove Authorization** deletes the tokens from your site.
+* **Endpoints:** `https://open.tiktokapis.com/v2/user/info/` and `https://open.tiktokapis.com/v2/video/list/`
+* **Terms:** https://www.tiktok.com/legal/page/global/tik-tok-developer-terms-of-service/en and https://www.tiktok.com/legal/page/global/terms-of-service/en — **Privacy:** https://www.tiktok.com/legal/page/row/privacy-policy/en
+
+= bPlugins TikTok connector (connecting your account and keeping it connected) =
+TikTok gives access tokens only to a registered TikTok app, so the connection runs through bPlugins' TikTok app.
+
+* **What is sent when you connect:** clicking **Add TikTok Account** opens `https://api.bplugins.com/tiktok-landing/` with the address of the post you are editing, a random code and a security code made by your site, and you log in to TikTok there. After you approve, you are sent back to that post with the access token and refresh token, which are saved on your site.
+* **What is sent to keep the connection:** TikTok's access token lasts a day. When it has run out and a feed needs it, your server sends the refresh token to `https://api.bplugins.com/wp-json/tiktok/v1/refresh-token` and receives a new access token. No other data is sent. If it fails, the plugin waits an hour before asking again.
+* **Terms:** https://bplugins.com/terms-of-service/ — **Privacy:** https://bplugins.com/privacy-policy/
+
+= Video pictures, profile picture and the TikTok player (in your visitors' browsers) =
+* **What is sent:** on pages that show the block, your visitors' browsers (and yours in the editor) load the video cover pictures and the profile picture from TikTok's servers (`*.tiktokcdn.com`). When a visitor clicks a video, the TikTok player loads from `https://www.tiktok.com/embed/v2/` in the lightbox. Like any web request, this tells TikTok the visitor's IP address and browser, and the TikTok player may use cookies.
+* **When:** only on pages that show the block; the player only after a click.
+* **Terms:** https://www.tiktok.com/legal/page/global/terms-of-service/en — **Privacy:** https://www.tiktok.com/legal/page/row/privacy-policy/en
+
+= Links in the admin pages =
+The pages under **Tools → Feeds for TikTok** send no request on their own. A site is contacted only when you click a link to it, such as the demos on `https://wptiktokfeed.com`, the documentation, or the Pro plans on `https://bplugins.com`, which open in a new tab.
+
+== Third-Party Libraries ==
+
+This plugin bundles the following libraries, compiled into `build/`.
+
+* **React Router 7.18.7** (MIT): moves between the pages under Tools → Feeds for TikTok. https://github.com/remix-run/react-router
+* **bpl-tools v2.3.0** (GPL-2.0-or-later): editor controls and the admin pages. In Feeds for TikTok it contacts no server. https://github.com/bPlugins/bpl-tools

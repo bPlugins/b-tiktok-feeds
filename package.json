@@ -1,0 +1,88 @@
+{
+	"name": "b-tiktok-feed",
+	"version": "1.1.0",
+	"description": "Feeds for TikTok: show your TikTok profile and videos with a block.",
+	"main": "build/index.js",
+	"scripts": {
+		"packages-update": "wp-scripts packages-update",
+		"lint": "eslint src",
+		"lint:css": "wp-scripts lint-style",
+		"lint:js": "wp-scripts lint-js",
+		"format": "wp-scripts format",
+		"start": "wp-scripts start --webpack-copy-php",
+		"build": "wp-scripts build --webpack-copy-php",
+		"i18n-pot": "wp i18n make-pot . languages/b-tiktok-feed.pot --exclude=\"src,node_modules,b-tiktok-feed\"",
+		"i18n-json": "wp i18n make-json languages/ --no-purge",
+		"i18n-mo": "wp i18n make-mo languages/",
+		"i18n": "npm run i18n-pot && npm run i18n-json && npm run i18n-mo",
+		"find-ds": "find . -name '.DS_Store' -not -path './node_modules/*' -delete",
+		"zip": "npm run build && npm run find-ds && rm -f b-tiktok-feed.zip && cd .. && zip -r b-tiktok-feed/b-tiktok-feed.zip b-tiktok-feed/index.php b-tiktok-feed/includes b-tiktok-feed/build b-tiktok-feed/src b-tiktok-feed/package.json b-tiktok-feed/package-lock.json b-tiktok-feed/webpack.config.js b-tiktok-feed/babel.config.js b-tiktok-feed/readme.txt -x '*/.DS_Store' '*.map'"
+	},
+	"author": "bPlugins",
+	"license": "GPL-3.0-or-later",
+	"dependencies": {
+		"react-router-dom": "^7.18.7"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^27.9.0",
+		"eslint-webpack-plugin": "^4.2.0",
+		"postcss": "^8.5.35"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/bPlugins/b-tiktok-feeds.git"
+	},
+	"eslintConfig": {
+		"settings": {
+			"react": {
+				"version": "detect"
+			}
+		},
+		"env": {
+			"browser": true,
+			"commonjs": true,
+			"es6": true,
+			"node": true
+		},
+		"extends": [
+			"eslint:recommended",
+			"plugin:react/recommended"
+		],
+		"globals": {
+			"wp": "readonly",
+			"jQuery": "readonly",
+			"bTikTokFeedData": "readonly"
+		},
+		"parserOptions": {
+			"ecmaFeatures": {
+				"jsx": true
+			},
+			"ecmaVersion": 12,
+			"sourceType": "module"
+		},
+		"plugins": [
+			"react"
+		],
+		"rules": {
+			"func-names": "off",
+			"no-console": "warn",
+			"no-unused-vars": "warn",
+			"react/jsx-filename-extension": [
+				1,
+				{
+					"extensions": [
+						".js",
+						".jsx"
+					]
+				}
+			],
+			"react/prop-types": "off",
+			"react/react-in-jsx-scope": "off",
+			"react/display-name": "off",
+			"no-process-exit": "off",
+			"no-unsafe-optional-chaining": "off",
+			"object-shorthand": "warn",
+			"class-methods-use-this": "off"
+		}
+	}
+}

@@ -1,0 +1,35 @@
+:root {
+    --bpl-dashboard-primary-color: #fe2c55;
+    --bpl-dashboard-primary-color-rgb: 254, 44, 85;
+    --bpl-dashboard-secondary-color: #25f4ee;
+    --bpl-dashboard-secondary-color-rgb: 37, 244, 238;
+    --bpl-dashboard-title-color: #070127;
+    --bpl-dashboard-title-color-rgb: 7, 1, 39;
+    --bpl-dashboard-content-color: #1b2e4b;
+    --bpl-dashboard-content-color-rgb: 27, 46, 75;
+}
+
+@import '../../../bpl-tools/Admin/style.scss';
+
+// Demo cards are links; keep their text free of the admin link underline.
+.bPlDashboardDemos a.card {
+    text-decoration: none;
+
+    &:hover,
+    &:focus,
+    * {
+        text-decoration: none;
+    }
+}
+
+.ttpDashboardPro {
+    max-width: 760px;
+    padding: 30px;
+    background: #fff;
+    border-radius: 8px;
+
+    ul {
+        list-style: disc;
+        padding-left: 20px;
+    }
+}

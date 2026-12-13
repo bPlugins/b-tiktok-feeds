@@ -1,0 +1,71 @@
+$primaryColor: #4527a4;
+
+.ttpTabPanel {
+    .sharePanelBody {
+        .components-toggle-control {
+            margin-top: 15px;
+        }
+
+        .shareBtn {
+            .components-base-control__field {
+                label {
+                    margin-right: 20px;
+                }
+            }
+        }
+    }
+}
+
+.ttpAuthorization {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    column-gap: 10px;
+    margin-bottom: 10px;
+
+    button.ttpAuthBtn {
+        border: 1px solid $primaryColor;
+        box-shadow: 1px 1px 0px 1px $primaryColor;
+        color: $primaryColor;
+    }
+
+    .wppLoading {
+        color: $primaryColor !important;
+        font-size: 21px !important;
+        font-weight: bold !important;
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: flex;
+        align-items: center;
+        position: absolute;
+        bottom: 0;
+        right: 32px;
+        transform: translate(-50%, -50%);
+        margin: 0;
+        z-index: 1;
+
+        .components-spinner {
+            margin-top: 0;
+            color: $primaryColor;
+        }
+    }
+}
+
+
+
+.wp-block-ttp-tiktok-player {
+
+    .ttpUnAuthor {
+        background-color: #4527a4;
+        padding: 20px;
+        text-align: center;
+        border-radius: 10px;
+
+        h2 {
+            font-size: 30px;
+            font-weight: 700;
+            color: #fff;
+        }
+    }
+}
