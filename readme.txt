@@ -89,23 +89,13 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 
 == Screenshots ==
 
-1. Setting-1
-2. Setting-2
-3. Profile masonry (Pro)
-4. Default profile slider horizontal (Pro)
-5. Default profile slider landscape (Pro)
-6. Default profile slider square (Pro)
-7. Default profile slider vertical (Pro)
-8. Horizontal profile default center (Pro)
-9. Landscape profile default center (Pro)
-10. Portrait profile default center
-11. Profile default center
-12. Vertical profile default center (Pro)
+1. A TikTok feed with the profile and the video grid.
+2. The profile header: picture, name, share button, counts and biography.
 
 == Changelog ==
 
 = 1.1.0 - 13 December, 2026 =
-* Update: Removed the usage-data opt-in and the upgrade prompts. The options and the shortcode that only Pro offers are no longer in this plugin; blocks saved with them show the default design.
+* Update: Removed the usage-data opt-in. The options and the shortcode that only Pro offers are no longer in this plugin; blocks saved with them show the default design.
 * Update: The lightbox is now part of the plugin. The TikTok player loads only when a visitor opens a video.
 * Update: TikTok's embed script is no longer loaded on every page.
 * Update: The block's scripts and styles load only on pages that show the block, and no longer change the rest of the page or the editor.

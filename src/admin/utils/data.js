@@ -97,9 +97,8 @@ export const welcomeInfo = (adminUrl) => ({
             version: '1.1.0 – 13 December, 2026',
             type: 'update',
             list: [
-                'Removed the usage-data opt-in and the upgrade prompts.',
+                'Removed the usage-data opt-in and the options that only Pro offers.',
                 'TikTok is contacted only for a feed on the page, never just because the plugin is active.',
-                'Every option shown in the block works.',
                 'Security and code-quality improvements.'
             ]
         },
