@@ -71,7 +71,7 @@ jobs:
       - name: Install dependencies
         run: |
           (cd bpl-tools && npm install --omit=dev --legacy-peer-deps --no-audit --no-fund)
-          (cd b-tiktok-feed && npm ci --no-audit --no-fund)
+          (cd b-tiktok-feed && npm ci --legacy-peer-deps --no-audit --no-fund)
       - name: ESLint
         working-directory: b-tiktok-feed
         run: npm run lint
