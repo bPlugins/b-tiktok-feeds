@@ -29,6 +29,18 @@ if ( ! class_exists( 'B_TikTok_Feed_Attributes' ) ) {
 			return null;
 		}
 
+		// A CSS gradient made only of colours, angles and stops: no url(), quotes, semicolons or braces.
+		public static function gradient( $value ) {
+			$value = is_string( $value ) ? trim( $value ) : '';
+
+			if ( strlen( $value ) <= 500
+				&& preg_match( '/^(repeating-)?(linear|radial|conic)-gradient\([a-z0-9#%.,()\s-]+\)$/i', $value )
+				&& ! preg_match( '/url|expression|image|attr/i', $value ) ) {
+				return $value;
+			}
+			return null;
+		}
+
 		public static function length( $value ) {
 			$value = is_scalar( $value ) ? trim( (string) $value ) : '';
 			return preg_match( '/^-?\d*\.?\d+(px|%|em|rem|vw|vh)?$/', $value ) ? $value : null;
@@ -76,6 +88,17 @@ if ( ! class_exists( 'B_TikTok_Feed_Attributes' ) ) {
 					$color = isset( $set[ $key ] ) ? self::color( $set[ $key ] ) : null;
 					if ( null !== $color ) {
 						$value[ $key ] = $color;
+					}
+				}
+				// Gradient background: kept only when valid. Without a value, the block's default gradient is used.
+				unset( $value['bgType'], $value['gradient'] );
+				if ( isset( $set['bgType'] ) && 'gradient' === $set['bgType'] ) {
+					$gradient = isset( $set['gradient'] ) && '' !== $set['gradient'] ? self::gradient( $set['gradient'] ) : '';
+					if ( null !== $gradient ) {
+						$value['bgType'] = 'gradient';
+						if ( '' !== $gradient ) {
+							$value['gradient'] = $gradient;
+						}
 					}
 				}
 				$clean[ $name ] = $value;
