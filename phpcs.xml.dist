@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<ruleset name="Feeds for TikTok">
+	<description>WordPress security, WordPress API and PHP 7.4+ compatibility rules for the plugin's PHP.</description>
+
+	<file>index.php</file>
+	<file>includes</file>
+	<file>src/render.php</file>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<config name="testVersion" value="7.4-"/>
+	<config name="minimum_wp_version" value="6.5"/>
+
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- WordPress-Extra without the code-style rules this codebase does not follow (short arrays, camelCase methods, file names, alignment). -->
+	<rule ref="WordPress-Extra">
+		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+		<exclude name="WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid"/>
+		<exclude name="WordPress.Files.FileName"/>
+		<exclude name="Generic.Files.OneObjectStructurePerFile"/>
+		<exclude name="Universal.Files.SeparateFunctionsFromOO"/>
+		<exclude name="Generic.Formatting.MultipleStatementAlignment"/>
+		<exclude name="PEAR.Functions.FunctionCallSignature"/>
+		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing"/>
+		<exclude name="WordPress.Arrays.ArrayIndentation"/>
+		<exclude name="Squiz.PHP.EmbeddedPhp"/>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="b-tiktok-feed"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="b_tiktok_feed"/>
+				<element value="BTikTokFeed"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

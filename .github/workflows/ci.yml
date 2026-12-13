@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php-lint:
+    name: PHP ${{ matrix.php }} syntax
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.4', '8.4']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Lint PHP files
+        run: find index.php includes src -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  phpcs:
+    name: PHPCS (WordPress, PHPCompatibilityWP 7.4-)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+      - name: Install coding standards
+        run: |
+          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --no-interaction --no-progress \
+            'wp-coding-standards/wpcs:^3' \
+            'phpcompatibility/phpcompatibility-wp:^2.1' \
+            'dealerdirect/phpcodesniffer-composer-installer:^1'
+          echo "$(composer global config bin-dir --absolute --quiet)" >> "$GITHUB_PATH"
+      - name: Run PHPCS
+        run: phpcs --report-full --report-summary
+
+  build-and-check:
+    name: Build, lint and Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      # The build imports ../bpl-tools, so both go side by side, as the readme describes.
+      - uses: actions/checkout@v7
+        with:
+          path: b-tiktok-feed
+      - uses: actions/checkout@v7
+        with:
+          repository: bPlugins/bpl-tools
+          ref: v2.3.0
+          path: bpl-tools
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: b-tiktok-feed/package-lock.json
+      - name: Install dependencies
+        run: |
+          (cd bpl-tools && npm install --omit=dev --legacy-peer-deps --no-audit --no-fund)
+          (cd b-tiktok-feed && npm ci --no-audit --no-fund)
+      - name: ESLint
+        working-directory: b-tiktok-feed
+        run: npm run lint
+      - name: Build
+        working-directory: b-tiktok-feed
+        run: npm run build
+      - name: Committed build matches the source
+        working-directory: b-tiktok-feed
+        run: git diff --stat --exit-code -- build
+      - name: Make the release zip and unpack it
+        run: |
+          (cd b-tiktok-feed && npm run zip)
+          mkdir -p "$RUNNER_TEMP/dist"
+          unzip -q b-tiktok-feed/b-tiktok-feed.zip -d "$RUNNER_TEMP/dist"
+          ls -R "$RUNNER_TEMP/dist" | head -40
+      - name: Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: ${{ runner.temp }}/dist/b-tiktok-feed
+          include-experimental: true
