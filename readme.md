@@ -26,6 +26,10 @@ Node.js 20 or newer.
 
 `npm start` rebuilds on every change. `npm run zip` builds and writes `b-tiktok-feed.zip`.
 
+## Checks
+
+Every push and pull request runs [CI](.github/workflows/ci.yml): PHP syntax on 7.4 and 8.4, PHPCS with the WordPress and PHPCompatibilityWP (7.4+) rules in [phpcs.xml.dist](phpcs.xml.dist), ESLint, a check that the committed `build/` matches `src/`, and [Plugin Check](https://wordpress.org/plugins/plugin-check/) on the contents of `npm run zip`.
+
 ## License
 
 GPLv3 or later.
