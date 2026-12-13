@@ -207,7 +207,7 @@ The options that only Pro offers, the shortcode and the usage-data opt-in are re
 
 The plugin's source code is public on GitHub: [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds). The source of this version is at tag [v1.1.0](https://github.com/bPlugins/b-tiktok-feeds/tree/v1.1.0).
 
-The JavaScript and CSS in `build/` are compiled from the `src/` folder, which is also included in the plugin. To build them yourself (Node.js 20 or newer):
+The JavaScript and CSS in `build/` are compiled from the readable source in the `src/` folder of the public repository [github.com/bPlugins/b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) (tag `v1.1.0`). To build them yourself (Node.js 20 or newer):
 
 1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.1.0` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) at tag `v2.3.0` into a folder named `bpl-tools` next to it.
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.

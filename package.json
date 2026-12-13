@@ -16,7 +16,7 @@
 		"i18n-mo": "wp i18n make-mo languages/",
 		"i18n": "npm run i18n-pot && npm run i18n-json && npm run i18n-mo",
 		"find-ds": "find . -name '.DS_Store' -not -path './node_modules/*' -delete",
-		"zip": "npm run build && npm run find-ds && rm -f b-tiktok-feed.zip && cd .. && zip -r b-tiktok-feed/b-tiktok-feed.zip b-tiktok-feed/index.php b-tiktok-feed/includes b-tiktok-feed/build b-tiktok-feed/src b-tiktok-feed/package.json b-tiktok-feed/package-lock.json b-tiktok-feed/webpack.config.js b-tiktok-feed/babel.config.js b-tiktok-feed/readme.txt -x '*/.DS_Store' '*.map'"
+		"zip": "npm run build && npm run find-ds && rm -f b-tiktok-feed.zip && cd .. && zip -r b-tiktok-feed/b-tiktok-feed.zip b-tiktok-feed/index.php b-tiktok-feed/includes b-tiktok-feed/build b-tiktok-feed/package.json b-tiktok-feed/package-lock.json b-tiktok-feed/webpack.config.js b-tiktok-feed/babel.config.js b-tiktok-feed/readme.txt -x '*/.DS_Store' '*.map'"
 	},
 	"author": "bPlugins",
 	"license": "GPL-3.0-or-later",
