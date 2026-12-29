@@ -49,14 +49,27 @@ class StripGoogleFontsImport {
  * bpl-tools ships spacing helpers such as `.mt20` and a few rules for the whole editor. In the
  * editor stylesheet (`index.css`) the helpers are limited to this plugin's panels and the pop-overs
  * its controls open, the full-width rule to this block, and the editor width override is dropped.
+ * Rules for components this plugin does not use are left out of `index.css` and `admin-dashboard.css`.
  * `:where()` keeps each rule's specificity as it was.
  */
 class ScopeSharedEditorCss {
 	apply(compiler) {
 		const { Compilation, sources } = compiler.webpack;
 		const postcss = require('postcss');
-		const scope = ':where(.bPlPanelBody, .bPlTabPanel, .ttpPanelBody, .components-popover)';
+		const scope = ':where(.bPlPanelBody, .bPlTabPanel, .ttpPanelBody, .bPlDropdownPopover)';
 		const isHelper = selector => /^\.(mt|mb|ml|mr|gap)\d+$/.test(selector.trim());
+
+		const unused = /\.(bPlBlockIcon|bPlNowEditing|bPlInspectorInfo|CalendarDay\w*|DayPickerNavigation\w*|rateUs|bPlVideoModal\w*|bPlDashboardDemosGallery)\b/;
+
+		const dropUnused = rule => {
+			const kept = rule.selectors.filter(s => !unused.test(s));
+
+			if (!kept.length) {
+				rule.remove();
+			} else if (kept.length < rule.selectors.length) {
+				rule.selectors = kept;
+			}
+		};
 
 		const scopeRule = rule => {
 			const selectors = rule.selectors.map(s => s.trim());
@@ -72,12 +85,14 @@ class ScopeSharedEditorCss {
 
 		compiler.hooks.thisCompilation.tap('ScopeSharedEditorCss', compilation => {
 			compilation.hooks.processAssets.tap({ name: 'ScopeSharedEditorCss', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 2 }, assets => {
-				if (!assets['index.css']) {
-					return;
-				}
-				const root = postcss.parse(assets['index.css'].source().toString());
-				root.walkRules(scopeRule);
-				compilation.updateAsset('index.css', new sources.RawSource(root.toString()));
+				['index.css', 'admin-dashboard.css'].filter(name => assets[name]).forEach(name => {
+					const root = postcss.parse(assets[name].source().toString());
+					root.walkRules(dropUnused);
+					if ('index.css' === name) {
+						root.walkRules(scopeRule);
+					}
+					compilation.updateAsset(name, new sources.RawSource(root.toString()));
+				});
 			});
 		});
 	}
@@ -113,6 +128,13 @@ module.exports = {
 	entry: {
 		...defaultConfig.entry(),
 		'admin-dashboard': './src/admin/dashboard.js',
+	},
+	module: {
+		...defaultConfig.module,
+		rules: [
+			...defaultConfig.module.rules,
+			{ test: /bpl-tools[\\/](Admin[\\/])?utils[\\/]icons\.js$/, enforce: 'pre', loader: require.resolve('./src/webpack/removeUpgradeIcons.js') }
+		]
 	},
 	plugins: [
 		...plugins,

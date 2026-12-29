@@ -94,6 +94,16 @@ export const welcomeInfo = (adminUrl) => ({
     changelogsReadMoreLabel: 'View More Changelogs',
     changelogs: [
         {
+            version: '1.1.2 – 29 December, 2026',
+            type: 'fix',
+            list: [
+                'If TikTok does not answer, the plugin waits ten minutes before asking again.',
+                'Load More pages are kept for 15 minutes.',
+                'Saved colors are checked before the block settings show them.',
+                'The block\'s class names have a prefix, so they no longer clash with a theme.'
+            ]
+        },
+        {
             version: '1.1.1 – 29 December, 2026',
             type: 'fix',
             list: [

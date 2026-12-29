@@ -1,17 +1,16 @@
-import { getColorsCSS } from '../../bpl-tools/utils/getCSS';
-import { alignment, box, color, colors, cssId, length } from './Const/sanitize';
+import { alignment, box, color, colorsCSS, cssId, length } from './Const/sanitize';
 
 const Style = ({ attributes, id }) => {
 	const { profilebgColor, profileAlignment, profilePadding, columnGap, rowGap, displayNameColor, btnPadding, layoutColors, sharebtnColors, sharebtnHoverColors, countNumColor, TextColor, bioColor, loadMoreBtnColors, viewLoadBtnPadding, loadMoreBtnHoverColors } = attributes;
 
 	const mainEl = `#${cssId(id)}`;
-	const profile = `${mainEl} .ttptiktok .ttpProfile .userProfileInfo`;
+	const profile = `${mainEl} .ttptiktok .ttpProfile .ttpUserProfileInfo`;
 
 	return <style dangerouslySetInnerHTML={{
 		__html: `
 		${mainEl} .ttptiktok .ttpfeedItemArea {
 			grid-gap: ${length(rowGap, '30px')} ${length(columnGap, '30px')};
-			${getColorsCSS(colors(layoutColors))};
+			${colorsCSS(layoutColors)}
 		}
 
 		${mainEl} .ttptiktok .ttpProfile {
@@ -23,38 +22,38 @@ const Style = ({ attributes, id }) => {
 			align-items: ${alignment(profileAlignment)};
 		}
 
-		${profile} .displayNameShare a:nth-child(1) {
+		${profile} .ttpDisplayNameShare a:nth-child(1) {
 			color: ${color(displayNameColor, '#fff') || '#fff'};
 		}
 
-		${profile} .profileInfo .displayNameShare .ttpShareBtn {
-			${getColorsCSS(colors(sharebtnColors))};
+		${profile} .ttpProfileInfo .ttpDisplayNameShare .ttpShareBtn {
+			${colorsCSS(sharebtnColors)}
 			padding: ${box(btnPadding)};
 		}
 
-		${profile} .profileInfo .displayNameShare .ttpShareBtn:hover {
-			${getColorsCSS(colors(sharebtnHoverColors))};
+		${profile} .ttpProfileInfo .ttpDisplayNameShare .ttpShareBtn:hover {
+			${colorsCSS(sharebtnHoverColors)}
 		}
 
-		${profile} .social_count ul li span {
+		${profile} .ttpSocialCount ul li span {
 			color: ${color(countNumColor, '#fff')};
 		}
 
-		${profile} .social_count ul li {
+		${profile} .ttpSocialCount ul li {
 			color: ${color(TextColor, '#ffffffbf')};
 		}
 
-		${profile} .user_bio p {
+		${profile} .ttpUserBio p {
 			color: ${color(bioColor, '#fff')};
 		}
 
 		${mainEl} .ttptiktok .ttpHasMore button {
-			${getColorsCSS(colors(loadMoreBtnColors))};
+			${colorsCSS(loadMoreBtnColors)}
 			padding: ${box(viewLoadBtnPadding)};
 		}
 
 		${mainEl} .ttptiktok .ttpHasMore button:hover {
-			${getColorsCSS(colors(loadMoreBtnHoverColors))};
+			${colorsCSS(loadMoreBtnHoverColors)}
 		}
 		`.replace(/\s+/g, ' ')
 	}} />;

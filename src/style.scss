@@ -31,9 +31,9 @@ $primaryColor: #4527a4;
 		.ttpfeedItemArea {
 			position: relative;
 
-			.feedMainArea {
+			.ttpFeedMainArea {
 
-				.feedInfoArea {
+				.ttpFeedInfoArea {
 					width: 100%;
 					height: 100%;
 					--webkit-backdrop-filter: blur(7.5px);
@@ -45,7 +45,7 @@ $primaryColor: #4527a4;
 					transition: 0.3s;
 					border-radius: 3px;
 
-					.feedItemInfo {
+					.ttpFeedItemInfo {
 						display: flex;
 						align-items: center;
 						justify-content: center;
@@ -69,7 +69,7 @@ $primaryColor: #4527a4;
 						}
 					}
 
-					.feedPlayCount {
+					.ttpFeedPlayCount {
 						position: absolute;
 						width: 100%;
 						height: 100%;
@@ -90,12 +90,12 @@ $primaryColor: #4527a4;
 					}
 				}
 
-				.feedItem {
+				.ttpFeedItem {
 					height: 100%;
 					position: relative;
 					cursor: pointer;
 
-					.feedItemImg {
+					.ttpFeedItemImg {
 						width: 100%;
 
 						img {
@@ -106,7 +106,7 @@ $primaryColor: #4527a4;
 						}
 					}
 
-					.square {
+					.ttpSquare {
 						position: relative;
 						width: 100%;
 
@@ -122,16 +122,16 @@ $primaryColor: #4527a4;
 				}
 			}
 
-			&.default {
+			&.ttpGrid {
 				display: grid;
 
-				.feedMainArea {
-					.feedItem {
-						.feedItemImg {
+				.ttpFeedMainArea {
+					.ttpFeedItem {
+						.ttpFeedItemImg {
 							height: 100%;
 						}
 
-						.feedInfoArea {
+						.ttpFeedInfoArea {
 
 							&:hover {
 								opacity: 1;
@@ -151,28 +151,6 @@ $primaryColor: #4527a4;
 			justify-content: center;
 			column-gap: 15px;
 
-			a {
-				display: inline-block;
-				border: 1px solid transparent;
-				padding: 9px 16px;
-				border-radius: 3px;
-				cursor: pointer;
-				line-height: 1;
-				transition: 0.3s;
-				text-transform: capitalize;
-				margin-top: 20px;
-				text-decoration: none;
-
-				display: flex;
-				align-items: center;
-				column-gap: 10px;
-
-				&:hover {
-					border-color: #000;
-					transition: 0.3s;
-				}
-			}
-
 			button {
 				display: inline-block;
 				border: 1px solid transparent;
@@ -191,12 +169,22 @@ $primaryColor: #4527a4;
 			}
 		}
 
-		.contentPreloader {
+		.ttpPreloader {
 			text-align: center;
 
 			svg {
 				width: 70px;
 				height: 70px;
+			}
+
+			.ttpPreloaderBox {
+				transform-origin: 50px 50px;
+				animation: ttpPreloaderTurn 1.8s linear infinite;
+			}
+
+			.ttpPreloaderFill {
+				transform-origin: 50px 27px;
+				animation: ttpPreloaderFill 1.8s linear infinite;
 			}
 		}
 
@@ -206,16 +194,16 @@ $primaryColor: #4527a4;
 			margin-bottom: 15px;
 
 			// Default Style 
-			.userProfileInfo {
+			.ttpUserProfileInfo {
 				display: flex;
 				flex-direction: column;
 
-				.profileInfo {
+				.ttpProfileInfo {
 					display: flex;
 					align-items: center;
 					column-gap: 20px;
 
-					.profileImg {
+					.ttpProfileImg {
 						img {
 							width: 110px;
 							height: 110px;
@@ -223,7 +211,7 @@ $primaryColor: #4527a4;
 						}
 					}
 
-					.displayNameShare {
+					.ttpDisplayNameShare {
 						a {
 							text-transform: capitalize;
 							text-decoration: none;
@@ -247,7 +235,7 @@ $primaryColor: #4527a4;
 					}
 				}
 
-				.social_count {
+				.ttpSocialCount {
 					margin-top: 20px;
 					margin-bottom: 15px;
 
@@ -276,7 +264,7 @@ $primaryColor: #4527a4;
 					}
 				}
 
-				.user_bio {
+				.ttpUserBio {
 					p {
 						text-align: left;
 						font-weight: 400;
@@ -294,17 +282,33 @@ $primaryColor: #4527a4;
 					}
 	}
 
-	.icon {
-		font-style: inherit;
-	}
-
 	img {
 		width: 100%;
 		max-width: 100%;
 	}
 }
 
-// Modal css 
+@keyframes ttpPreloaderFill {
+	0% {
+		transform: scaleY(1);
+	}
+
+	72%,
+	100% {
+		transform: scaleY(0);
+	}
+}
+
+@keyframes ttpPreloaderTurn {
+	0%,
+	72% {
+		transform: rotate(0);
+	}
+
+	100% {
+		transform: rotate(180deg);
+	}
+}
 
 // Lightbox: rendered at the end of <body>, outside the block.
 .ttpLightbox {
@@ -374,11 +378,11 @@ $primaryColor: #4527a4;
 			position: absolute;
 			bottom: 16px;
 
-			&.prev {
+			&.ttpPrev {
 				left: calc(50% - 60px);
 			}
 
-			&.next {
+			&.ttpNext {
 				right: calc(50% - 60px);
 			}
 		}
@@ -388,14 +392,14 @@ $primaryColor: #4527a4;
 // Columns
 .wp-block-ttp-tiktok-player {
 	@for $i from 1 through 12 {
-		.columns-#{$i} {
+		.ttpColumns-#{$i} {
 			grid-template-columns: repeat(#{$i}, 1fr);
 		}
 	}
 
 	@media (max-width: 768px) {
 		@for $i from 1 through 12 {
-			.columns-tablet-#{$i} {
+			.ttpColumns-tablet-#{$i} {
 				grid-template-columns: repeat(#{$i}, 1fr);
 			}
 		}
@@ -403,7 +407,7 @@ $primaryColor: #4527a4;
 
 	@media (max-width: 576px) {
 		@for $i from 1 through 12 {
-			.columns-mobile-#{$i} {
+			.ttpColumns-mobile-#{$i} {
 				grid-template-columns: repeat(#{$i}, 1fr);
 			}
 		}
@@ -412,32 +416,32 @@ $primaryColor: #4527a4;
 
 // Fixed design: typography, overlay and the 9:16 video picture.
 .wp-block-ttp-tiktok-player .ttptiktok {
-	.ttpfeedItemArea .feedMainArea .feedInfoArea {
+	.ttpfeedItemArea .ttpFeedMainArea .ttpFeedInfoArea {
 		background: #00000026;
 	}
 
-	.feedMainArea .feedItem .square {
+	.ttpFeedMainArea .ttpFeedItem .ttpSquare {
 		padding-top: 177.7778%;
 	}
 
-	.ttpProfile .userProfileInfo {
-		.profileInfo .displayNameShare a:nth-child(1) {
+	.ttpProfile .ttpUserProfileInfo {
+		.ttpProfileInfo .ttpDisplayNameShare a:nth-child(1) {
 			font-size: 32px;
 			font-weight: 700;
 			line-height: 135%;
 		}
 
-		.profileInfo .displayNameShare .ttpShareBtn {
+		.ttpProfileInfo .ttpDisplayNameShare .ttpShareBtn {
 			font-size: 18px;
 			font-weight: 600;
 			line-height: 135%;
 		}
 
-		.social_count ul li {
+		.ttpSocialCount ul li {
 			font-size: 16px;
 		}
 
-		.user_bio p {
+		.ttpUserBio p {
 			font-size: 16px;
 			font-weight: 400;
 			line-height: 135%;
@@ -451,14 +455,14 @@ $primaryColor: #4527a4;
 	}
 
 	@media only screen and (max-width: 1024px) {
-		.ttpProfile .userProfileInfo {
-			.profileInfo .displayNameShare a:nth-child(1) {
+		.ttpProfile .ttpUserProfileInfo {
+			.ttpProfileInfo .ttpDisplayNameShare a:nth-child(1) {
 				font-size: 25px;
 			}
 
-			.profileInfo .displayNameShare .ttpShareBtn,
-			.social_count ul li,
-			.user_bio p {
+			.ttpProfileInfo .ttpDisplayNameShare .ttpShareBtn,
+			.ttpSocialCount ul li,
+			.ttpUserBio p {
 				font-size: 15px;
 			}
 		}
@@ -469,16 +473,16 @@ $primaryColor: #4527a4;
 	}
 
 	@media only screen and (max-width: 640px) {
-		.ttpProfile .userProfileInfo {
-			.profileInfo .displayNameShare a:nth-child(1) {
+		.ttpProfile .ttpUserProfileInfo {
+			.ttpProfileInfo .ttpDisplayNameShare a:nth-child(1) {
 				font-size: 18px;
 			}
 
-			.profileInfo .displayNameShare .ttpShareBtn {
+			.ttpProfileInfo .ttpDisplayNameShare .ttpShareBtn {
 				font-size: 13px;
 			}
 
-			.user_bio p {
+			.ttpUserBio p {
 				font-size: 14px;
 			}
 		}

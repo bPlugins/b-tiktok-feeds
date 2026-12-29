@@ -7,6 +7,7 @@ import { Label, ColorControl, ColorsControl, HelpPanel } from '../../bpl-tools/C
 import { BDevice } from '../../bpl-tools/Components/Deprecated';
 
 import { tabController, generateString } from './Const/functions';
+import { color, pickerColors } from './Const/sanitize';
 import options from './Const/options';
 const { generalStyleTabs, pxUnit, perUnit, emUnit } = options;
 
@@ -57,7 +58,7 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 				<Button className='ttpAuthBtn' onClick={handleUnauthorized} disabled={loading}>{__('Remove Authorization', 'b-tiktok-feed')}</Button>
 				<Button className='ttpAuthBtn' disabled={loading} onClick={handleCacheClear}>{__('Clear Cache', 'b-tiktok-feed')}</Button>
 
-				{loading && <h3 className='wppLoading'><Spinner /></h3>}
+				{loading && <h3 className='ttpLoading'><Spinner /></h3>}
 			</div>
 			: <div className='ttpAuthorization'>
 				<Button className='ttpAuthBtn' onClick={handleAuthorize}>{__('Add TikTok Account', 'b-tiktok-feed')}</Button>
@@ -111,18 +112,18 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 				{isProfile && <PanelBody className='bPlPanelBody' title={__('Profile', 'b-tiktok-feed')} initialOpen={false}>
 					<SelectControl className='mt15 mb15' labelPosition='side' label={__('Alignment', 'b-tiktok-feed')} value={profileAlignment} onChange={val => setAttributes({ profileAlignment: val })} options={options.alignSelect} __nextHasNoMarginBottom />
 
-					<ColorControl className='mb10' label={__('Background Color', 'b-tiktok-feed')} value={profilebgColor} onChange={val => setAttributes({ profilebgColor: val })} defaultColor={{ color: '#000' }} />
+					<ColorControl className='mb10' label={__('Background Color', 'b-tiktok-feed')} value={color(profilebgColor)} onChange={val => setAttributes({ profilebgColor: val })} defaultColor='#000' />
 
-					<ColorControl className='mb10' label={__('Color', 'b-tiktok-feed')} value={globalPColor}
+					<ColorControl className='mb10' label={__('Color', 'b-tiktok-feed')} value={color(globalPColor)}
 						onChange={val => setAttributes({
 							globalPColor: val,
 							displayNameColor: val,
-							sharebtnColors: { ...sharebtnColors, color: val },
+							sharebtnColors: { ...pickerColors(sharebtnColors), color: val },
 							countNumColor: val,
 							TextColor: val,
 							bioColor: val
 						})}
-						defaultColor={{ color: '#fff' }} />
+						defaultColor='#fff' />
 
 					<BoxControl label={__('Padding', 'b-tiktok-feed')} values={profilePadding} onChange={val => setAttributes({ profilePadding: val })} resetValues={{ top: 0, right: 0, bottom: 0, left: 0 }} units={[pxUnit(3), emUnit(2)]} />
 				</PanelBody>}
@@ -130,13 +131,13 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 				{isProfile && isShareBtn && <PanelBody className='bPlPanelBody sharePanelBody' title={__('Share Button', 'b-tiktok-feed')} initialOpen={false}>
 					<BoxControl label={__('Padding', 'b-tiktok-feed')} values={btnPadding} onChange={val => setAttributes({ btnPadding: val })} units={[pxUnit(3), emUnit(2)]} resetValues={{ top: 0, right: 0, bottom: 0, left: 0 }} />
 
-					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={sharebtnColors} onChange={val => setAttributes({ sharebtnColors: val })} defaults={{ color: '#fff', bg: '#ff3b5c' }} />
+					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={pickerColors(sharebtnColors)} onChange={val => setAttributes({ sharebtnColors: val })} defaults={{ color: '#fff', bg: '#ff3b5c' }} />
 
-					<ColorsControl label={__('Hover Colors', 'b-tiktok-feed')} value={sharebtnHoverColors} onChange={val => setAttributes({ sharebtnHoverColors: val })} defaults={{ color: '#fff', bg: '#000' }} />
+					<ColorsControl label={__('Hover Colors', 'b-tiktok-feed')} value={pickerColors(sharebtnHoverColors)} onChange={val => setAttributes({ sharebtnHoverColors: val })} defaults={{ color: '#fff', bg: '#000' }} />
 				</PanelBody>}
 
 				<PanelBody className='bPlPanelBody sharePanelBody' title={__('Gallery', 'b-tiktok-feed')} initialOpen={false}>
-					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={layoutColors} onChange={val => setAttributes({ layoutColors: val })} />
+					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={pickerColors(layoutColors)} onChange={val => setAttributes({ layoutColors: val })} />
 				</PanelBody>
 
 				<PanelBody className='bPlPanelBody' title={__('Overlay', 'b-tiktok-feed')} initialOpen={false}>
@@ -144,9 +145,9 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 				</PanelBody>
 
 				<PanelBody className='bPlPanelBody' title={__('Load More Button', 'b-tiktok-feed')} initialOpen={false}>
-					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={loadMoreBtnColors} onChange={val => setAttributes({ loadMoreBtnColors: val })} defaults={{ color: '#fff', bg: '#fe2c55' }} />
+					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={pickerColors(loadMoreBtnColors)} onChange={val => setAttributes({ loadMoreBtnColors: val })} defaults={{ color: '#fff', bg: '#fe2c55' }} />
 
-					<ColorsControl label={__('Hover Colors', 'b-tiktok-feed')} value={loadMoreBtnHoverColors} onChange={val => setAttributes({ loadMoreBtnHoverColors: val })} defaults={{ color: '#000', bg: '#fff' }} />
+					<ColorsControl label={__('Hover Colors', 'b-tiktok-feed')} value={pickerColors(loadMoreBtnHoverColors)} onChange={val => setAttributes({ loadMoreBtnHoverColors: val })} defaults={{ color: '#000', bg: '#fff' }} />
 
 					<BoxControl label={__('Padding', 'b-tiktok-feed')} values={viewLoadBtnPadding} onChange={val => setAttributes({ viewLoadBtnPadding: val })} resetValues={{ top: '6px', right: '12px', bottom: '6px', left: '12px' }} units={[pxUnit(3), emUnit(2)]} />
 				</PanelBody>

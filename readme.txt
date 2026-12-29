@@ -4,7 +4,7 @@ Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: block, tiktok, feed, tiktok gallery, tiktok video
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -73,7 +73,7 @@ Yes. Everything described above is free. Feeds for TikTok Pro is a separate plug
 
 = How often are the videos updated? =
 
-The videos are kept for an hour and the profile for five hours, then read from TikTok again. **Clear Cache** in the block settings reads them again right away.
+The videos are kept for an hour and the profile for five hours, then read from TikTok again. If TikTok does not answer, the plugin waits ten minutes before asking again. **Clear Cache** in the block settings reads them again right away.
 
 = Does it work with any WordPress theme? =
 
@@ -97,6 +97,15 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 6. Block settings, Style tab: Load More button colors and padding.
 
 == Changelog ==
+
+= 1.1.2 - 29 December, 2026 =
+* Fix: If TikTok does not answer, the plugin waits ten minutes before asking again, instead of asking on every page view.
+* Fix: Load More pages are kept for 15 minutes, and only pages that TikTok's own answers point to can be asked for.
+* Fix: The tokens received when an account is connected or refreshed are checked before they are stored.
+* Fix: Saved colors are checked before the block settings show them.
+* Fix: Two feeds on one page each show their own loading animation.
+* Update: The class names in the feed have a prefix, so they no longer clash with a theme. Custom CSS written for the old names needs the new ones.
+* Update: Unused styles and code are removed.
 
 = 1.1.1 - 29 December, 2026 =
 * Fix: The profile, video and account data received from TikTok is sanitized, field by field, before it is stored.
@@ -211,11 +220,11 @@ The options that only Pro offers, the shortcode and the usage-data opt-in are re
 
 == Source Code ==
 
-The plugin's source code is public on GitHub: [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds). The source of this version is at tag [v1.1.1](https://github.com/bPlugins/b-tiktok-feeds/tree/v1.1.1).
+The plugin's source code is public on GitHub: [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds). The source of this version is at tag [v1.1.2](https://github.com/bPlugins/b-tiktok-feeds/tree/v1.1.2). Versions before 1.1.0 predate this repository, and their source is not in it.
 
-The JavaScript and CSS in `build/` are compiled from the readable source in the `src/` folder of the public repository [github.com/bPlugins/b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) (tag `v1.1.1`). To build them yourself (Node.js 20 or newer):
+The JavaScript and CSS in `build/` are compiled from the readable source in the `src/` folder of the public repository [github.com/bPlugins/b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) (tag `v1.1.2`). To build them yourself (Node.js 20 or newer):
 
-1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.1.1` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) at tag `v2.3.0` into a folder named `bpl-tools` next to it.
+1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.1.2` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) at tag `v2.3.0` into a folder named `bpl-tools` next to it.
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
 3. In the `b-tiktok-feed` folder, run `npm install --legacy-peer-deps`, then `npm run build`.
 
@@ -229,14 +238,14 @@ Feeds for TikTok reads your videos from the services below. Each one is contacte
 Used only after a site administrator connects a TikTok account with **Add TikTok Account** in the block settings.
 
 * **What is sent:** your server sends your TikTok access token to TikTok and asks for your profile (name, picture, biography, link, verified badge and counts) and your latest videos (ID, cover picture, title and counts), with the number of videos to show and, for Load More, TikTok's position in the list. No data about your users or your visitors is sent.
-* **When:** when a page with the block is viewed, or the block is opened in the editor, and the profile kept by the plugin is older than five hours or the videos are older than an hour; when a visitor clicks **Load More**; and after you click **Clear Cache**. **Remove Authorization** deletes the tokens from your site.
+* **When:** when a page with the block is viewed, or the block is opened in the editor, and the profile kept by the plugin is older than five hours or the videos are older than an hour; when a visitor clicks **Load More** and that page was not read in the last 15 minutes; and after you click **Clear Cache**. If TikTok does not answer or has no videos to give, the plugin waits ten minutes before asking again. **Remove Authorization** deletes the tokens from your site.
 * **Endpoints:** `https://open.tiktokapis.com/v2/user/info/` and `https://open.tiktokapis.com/v2/video/list/`
 * **Terms:** https://www.tiktok.com/legal/page/global/tik-tok-developer-terms-of-service/en and https://www.tiktok.com/legal/page/global/terms-of-service/en — **Privacy:** https://www.tiktok.com/legal/page/row/privacy-policy/en
 
 = bPlugins TikTok connector (connecting your account and keeping it connected) =
 TikTok gives access tokens only to a registered TikTok app, so the connection runs through bPlugins' TikTok app.
 
-* **What is sent when you connect:** clicking **Add TikTok Account** opens `https://api.bplugins.com/tiktok-landing/` with the address of the post you are editing, a random code and a security code made by your site, and you log in to TikTok there. After you approve, you are sent back to that post with the access token and refresh token, which are saved on your site.
+* **What is sent when you connect:** clicking **Add TikTok Account** opens `https://api.bplugins.com/tiktok-landing/` with the address of the post you are editing, a random code and a security code made by your site, and you log in to TikTok there. After you approve, TikTok gives bPlugins' server a code, which it exchanges for your access token and refresh token. It then sends you back to that post with both tokens in the address (the `data` value). Your site saves them and at once redirects to the address without them. The address with the tokens may still appear in your web server's, proxy's or CDN's access log.
 * **What is sent to keep the connection:** TikTok's access token lasts a day. When it has run out and a feed needs it, your server sends the refresh token to `https://api.bplugins.com/wp-json/tiktok/v1/refresh-token` and receives a new access token. No other data is sent. If it fails, the plugin waits an hour before asking again.
 * **Terms:** https://bplugins.com/terms-of-service/ — **Privacy:** https://bplugins.com/privacy-policy/
 

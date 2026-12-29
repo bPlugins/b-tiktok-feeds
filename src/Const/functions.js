@@ -1,5 +1,3 @@
-export const getBoxValue = object => Object.values(object).join(" ");
-
 export const generateString = (length) => {
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let result = '';

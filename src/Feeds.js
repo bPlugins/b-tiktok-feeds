@@ -26,15 +26,20 @@ const Feeds = (props) => {
 		const params = { action: 'b_tiktok_feed_videos', nonce: bTikTokFeedData?.nonce, max_count: count };
 		if (cursor) {
 			params.cursor = cursor;
+			params.cursor_key = info.cursorKey;
 		}
 
 		fetch(`${bTikTokFeedData?.ajaxUrl}?${new URLSearchParams(params)}`).then(res => res.json()).then(res => {
 			setLoading(false);
 			const list = res?.videos?.videos || [];
 
-			setInfo({ cursor: res?.videos?.cursor || '', hasMore: !!res?.videos?.has_more });
+			// A failed Load More leaves the feed and the button as they are, to try again.
+			if (!reset && !list.length) {
+				return;
+			}
+			setInfo({ cursor: res?.videos?.cursor || '', cursorKey: res?.videos?.cursor_key || '', hasMore: !!res?.videos?.has_more });
 			setVideos(prev => (reset ? list : [...prev, ...list]));
-			setUserInfo(res?.user_info?.user || {});
+			setUserInfo(prev => res?.user_info?.user || (reset ? {} : prev));
 		}).catch(() => setLoading(false));
 	};
 
@@ -58,12 +63,12 @@ const Feeds = (props) => {
 			<h3>{__('Videos Not Found', 'b-tiktok-feed')}</h3>
 		</div>}
 
-		<div className={`ttpfeedItemArea default columns-${columns.desktop} columns-tablet-${columns.tablet} columns-mobile-${columns.mobile}`}>
+		<div className={`ttpfeedItemArea ttpGrid ttpColumns-${columns.desktop} ttpColumns-tablet-${columns.tablet} ttpColumns-mobile-${columns.mobile}`}>
 			<Default attributes={attributes} videos={videos} onOpen={(index, doc) => setLightbox({ index, doc })} />
 		</div>
 
 		{loading ?
-			<div className='contentPreloader'>{contentPreloader}</div>
+			<div className='ttpPreloader'>{contentPreloader}</div>
 			: info?.hasMore && <div className='ttpHasMore'>
 				<button type='button' onClick={() => fetchData(info.cursor)}>{__('Load More', 'b-tiktok-feed')}</button>
 			</div>}

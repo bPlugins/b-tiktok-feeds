@@ -19,6 +19,17 @@ export const colors = (value) => {
 	}
 	return clean;
 };
+// The CSS of a colour set, checked by colors().
+export const colorsCSS = (value) => {
+	const { color: text, bg, bgType, gradient = 'linear-gradient(135deg, #0040E3, #18D4FD)' } = colors(value);
+	const background = 'gradient' === bgType ? gradient : bg;
+	return `${text ? `color: ${text};` : ''}${background ? `background: ${background};` : ''}`;
+};
+// A saved colour set for the colour controls, whose swatches print the value as CSS: a value that fails the checks is left out.
+export const pickerColors = (value) => {
+	const { gradient, ...rest } = value || {};
+	return { ...rest, color: color(rest.color), bg: color(rest.bg), ...(isGradient(gradient) ? { gradient } : {}) };
+};
 export const alignment = value => (['flex-start', 'center', 'flex-end'].includes(value) ? value : 'center');
 export const cssId = value => String(value ?? '').replace(/[^A-Za-z0-9-]/g, '');
 

@@ -8,12 +8,8 @@ export const tiktokVerifyIcon = <svg xmlns="http://www.w3.org/2000/svg" width="2
 	<path fillRule="evenodd" clipRule="evenodd" d="M2 16C2 8.26801 8.26801 2 16 2C23.732 2 30 8.26801 30 16C30 23.732 23.732 30 16 30C8.26801 30 2 23.732 2 16ZM20.9502 14.2929C21.3407 13.9024 21.3407 13.2692 20.9502 12.8787C20.5597 12.4882 19.9265 12.4882 19.536 12.8787L14.5862 17.8285L12.4649 15.7071C12.0744 15.3166 11.4412 15.3166 11.0507 15.7071C10.6602 16.0977 10.6602 16.7308 11.0507 17.1213L13.8791 19.9498C14.2697 20.3403 14.9028 20.3403 15.2933 19.9498L20.9502 14.2929Z" fill="#20d5ec" />
 </svg>;
 
-export const contentPreloader = <svg xmlns="http://www.w3.org/2000/svg" id="L6" x="0px" y="0px"
-	viewBox="0 0 100 100" enableBackground="new 0 0 100 100">
-	<rect fill="#000" stroke="#000" strokeWidth="4" x="25" y="25" width="50" height="50">
-		<animateTransform attributeName="transform" dur="0.5s" from="0 50 50" to="180 50 50" type="rotate" id="strokeBox" attributeType="XML" begin="rectBox.end" />
-	</rect>
-	<rect x="27" y="27" fill="#fff" width="46" height="50">
-		<animate attributeName="height" dur="1.3s" attributeType="XML" from="50" to="0" id="rectBox" fill="freeze" begin="0s;strokeBox.end" />
-	</rect>
+// Animated in style.scss, without ids: a page can show more than one feed.
+export const contentPreloader = <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+	<rect className="ttpPreloaderBox" fill="#000" stroke="#000" strokeWidth="4" x="25" y="25" width="50" height="50" />
+	<rect className="ttpPreloaderFill" x="27" y="27" fill="#fff" width="46" height="50" />
 </svg>;

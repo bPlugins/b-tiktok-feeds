@@ -21,10 +21,15 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 		const USER_INFO    = 'ttp_tiktok_user_info';
 		const VIDEOS       = 'ttp_tiktok_videos_';
 		const REFRESH_FAIL = 'ttp_tiktok_refresh_failed';
+		const FETCH_FAIL   = 'ttp_tiktok_fetch_failed_';
+		const PAGE         = 'ttp_tiktok_page_';
+		const CLEARED      = 'ttp_tiktok_cleared';
 
 		const MAX_COUNT       = 20;
 		const VIDEO_CACHE     = HOUR_IN_SECONDS;
 		const USER_INFO_CACHE = 5 * HOUR_IN_SECONDS;
+		const PAGE_CACHE      = 15 * MINUTE_IN_SECONDS;
+		const FAIL_CACHE      = 10 * MINUTE_IN_SECONDS;
 
 		public function __construct() {
 			add_action( 'admin_init', [ $this, 'saveAuthorization' ] );
@@ -35,7 +40,7 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 
 		// A plain User-Agent, so the site's address is not sent with the request.
 		private function request( $args ) {
-			return array_merge( [ 'timeout' => 20, 'user-agent' => 'FeedsForTikTok/' . B_TIKTOK_FEED_VERSION ], $args );
+			return array_merge( [ 'timeout' => 8, 'user-agent' => 'FeedsForTikTok/' . B_TIKTOK_FEED_VERSION ], $args );
 		}
 
 		private function getParam( $name ) {
@@ -54,7 +59,11 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 				wp_send_json_error( 'invalid nonce', 403 );
 			}
 
+			// Load More may only ask for a page that an earlier answer pointed to.
 			$cursor = preg_replace( '/\D/', '', $this->getParam( 'cursor' ) );
+			if ( $cursor && ! hash_equals( $this->cursorKey( $cursor ), $this->getParam( 'cursor_key' ) ) ) {
+				wp_send_json_error( 'invalid cursor', 403 );
+			}
 
 			wp_send_json( $this->getData( $this->maxCount(), $cursor ) );
 		}
@@ -82,6 +91,33 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 			}
 			delete_transient( self::USER_INFO );
 			delete_transient( self::REFRESH_FAIL );
+			delete_transient( self::FETCH_FAIL . 'videos' );
+			delete_transient( self::FETCH_FAIL . 'page' );
+			delete_transient( self::FETCH_FAIL . 'user' );
+			// Load More pages have this in their key, so the old ones are no longer read and soon expire.
+			set_transient( self::CLEARED, wp_generate_password( 12, false ), HOUR_IN_SECONDS );
+		}
+
+		private function cursorKey( $cursor ) {
+			return wp_hash( 'b_tiktok_feed_cursor|' . $cursor, 'nonce' );
+		}
+
+		// Asks TikTok and returns the decoded answer. After a failure, waits before asking for the same thing again.
+		private function fetch( $name, $url, $args ) {
+			if ( get_transient( self::FETCH_FAIL . $name ) ) {
+				return [];
+			}
+
+			$response = wp_remote_request( $url, $this->request( $args ) );
+			$data     = json_decode( wp_remote_retrieve_body( $response ), true );
+
+			// The access token is no longer valid: drop it, so that the next request refreshes it.
+			if ( 401 === (int) wp_remote_retrieve_response_code( $response ) ) {
+				delete_transient( self::ACCESS_TOKEN );
+				$data = [];
+			}
+
+			return is_array( $data ) ? $data : [];
 		}
 
 		private function getData( $max_count, $cursor = '' ) {
@@ -97,35 +133,40 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 				'Authorization' => 'Bearer ' . $access_token,
 			];
 
-			$videos = $cursor ? false : get_transient( self::VIDEOS . $max_count );
-			if ( false === $videos ) {
+			// Stored values are sanitized on the way out too, as an older version may have stored them.
+			$videos_key = $cursor ? self::PAGE . md5( $max_count . '|' . $cursor . '|' . get_transient( self::CLEARED ) ) : self::VIDEOS . $max_count;
+			$name       = $cursor ? 'page' : 'videos';
+			$videos     = $this->sanitizeVideos( [ 'data' => get_transient( $videos_key ) ] );
+			if ( ! $videos ) {
 				$body = [ 'max_count' => $max_count ];
 				if ( $cursor ) {
 					$body['cursor'] = (int) $cursor;
 				}
 
-				$response = wp_remote_post( self::VIDEO_LIST_ENDPOINT . self::VIDEO_LIST_FIELDS, $this->request( [
+				$videos = $this->sanitizeVideos( $this->fetch( $name, self::VIDEO_LIST_ENDPOINT . self::VIDEO_LIST_FIELDS, [
+					'method'  => 'POST',
 					'headers' => $headers,
 					'body'    => wp_json_encode( $body ),
 				] ) );
-				$response = json_decode( wp_remote_retrieve_body( $response ), true );
-
-				$videos = $this->sanitizeVideos( $response );
-				if ( $videos && ! $cursor ) {
-					set_transient( self::VIDEOS . $max_count, $videos, self::VIDEO_CACHE );
+				if ( $videos ) {
+					set_transient( $videos_key, $videos, $cursor ? self::PAGE_CACHE : self::VIDEO_CACHE );
+				} elseif ( ! get_transient( self::FETCH_FAIL . $name ) ) {
+					set_transient( self::FETCH_FAIL . $name, 1, self::FAIL_CACHE );
 				}
 			}
+			if ( ! empty( $videos['cursor'] ) ) {
+				$videos['cursor_key'] = $this->cursorKey( $videos['cursor'] );
+			}
 
-			$user_info = get_transient( self::USER_INFO );
-			if ( false === $user_info ) {
-				$response = wp_remote_get( self::USER_INFO_ENDPOINT . self::USER_INFO_FIELDS, $this->request( [
+			$user_info = $this->sanitizeUserInfo( [ 'data' => get_transient( self::USER_INFO ) ] );
+			if ( ! $user_info ) {
+				$user_info = $this->sanitizeUserInfo( $this->fetch( 'user', self::USER_INFO_ENDPOINT . self::USER_INFO_FIELDS, [
 					'headers' => $headers,
 				] ) );
-				$response = json_decode( wp_remote_retrieve_body( $response ), true );
-
-				$user_info = $this->sanitizeUserInfo( $response );
 				if ( $user_info ) {
 					set_transient( self::USER_INFO, $user_info, self::USER_INFO_CACHE );
+				} elseif ( ! get_transient( self::FETCH_FAIL . 'user' ) ) {
+					set_transient( self::FETCH_FAIL . 'user', 1, self::FAIL_CACHE );
 				}
 			}
 
@@ -183,12 +224,18 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 		// The connected account's tokens, sanitized in the same way.
 		private function sanitizeAuth( $data ) {
 			return $this->sanitizeFields( $data, [
-				'access_token'  => 'text',
-				'refresh_token' => 'text',
+				'access_token'  => 'token',
+				'refresh_token' => 'token',
 				'open_id'       => 'text',
 				'scope'         => 'text',
 				'token_type'    => 'text',
 			] );
+		}
+
+		// How long the refresh token lasts: what TikTok says, up to a year.
+		private function expiry( $data ) {
+			$seconds = isset( $data['refresh_expires_in'] ) && is_scalar( $data['refresh_expires_in'] ) ? absint( $data['refresh_expires_in'] ) : 0;
+			return $seconds ? min( $seconds, YEAR_IN_SECONDS ) : YEAR_IN_SECONDS;
 		}
 
 		// Keeps only the listed fields. A value that is not a scalar is dropped.
@@ -217,11 +264,14 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 					case 'digits':
 						$clean[ $key ] = preg_replace( '/\D/', '', (string) $value );
 						break;
+					case 'token':
+						$clean[ $key ] = preg_match( '/^[A-Za-z0-9._~+\/=!*-]{10,2048}$/D', (string) $value ) ? (string) $value : '';
+						break;
 					case 'textarea':
-						$clean[ $key ] = sanitize_textarea_field( (string) $value );
+						$clean[ $key ] = mb_substr( sanitize_textarea_field( (string) $value ), 0, 1000 );
 						break;
 					default:
-						$clean[ $key ] = sanitize_text_field( (string) $value );
+						$clean[ $key ] = mb_substr( sanitize_text_field( (string) $value ), 0, 500 );
 				}
 			}
 
@@ -241,25 +291,27 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 			}
 
 			$response = wp_remote_post( self::REFRESH_ENDPOINT, $this->request( [
-				'body' => [ 'refresh_token' => $auth['refresh_token'] ],
+				'timeout' => 20,
+				'body'    => [ 'refresh_token' => $auth['refresh_token'] ],
 			] ) );
 			$response = json_decode( wp_remote_retrieve_body( $response ), true );
 
+			$tokens   = $this->sanitizeAuth( $response );
+
 			// After a failed refresh, wait an hour before asking again.
-			if ( empty( $response['access_token'] ) || ! is_string( $response['access_token'] ) ) {
+			if ( empty( $tokens['access_token'] ) ) {
 				set_transient( self::REFRESH_FAIL, 1, HOUR_IN_SECONDS );
 				return false;
 			}
 
-			$access_token = sanitize_text_field( $response['access_token'] );
+			$access_token = $tokens['access_token'];
 			set_transient( self::ACCESS_TOKEN, $access_token, 20 * HOUR_IN_SECONDS );
 
-			if ( ! empty( $response['refresh_token'] ) && is_string( $response['refresh_token'] ) ) {
+			if ( ! empty( $tokens['refresh_token'] ) ) {
 				// The record may come from an older version, so all of it is sanitized again.
-				$auth['refresh_token'] = $response['refresh_token'];
 				$auth                  = $this->sanitizeAuth( $auth );
-				$expires               = ! empty( $response['refresh_expires_in'] ) ? absint( $response['refresh_expires_in'] ) : 365 * DAY_IN_SECONDS;
-				set_transient( self::AUTH_DATA, $auth, $expires );
+				$auth['refresh_token'] = $tokens['refresh_token'];
+				set_transient( self::AUTH_DATA, $auth, $this->expiry( $response ) );
 			}
 
 			return $access_token;
@@ -284,9 +336,8 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 			if ( empty( $auth['access_token'] ) || empty( $auth['refresh_token'] ) ) {
 				return;
 			}
-			$expires = ! empty( $data['refresh_expires_in'] ) ? absint( $data['refresh_expires_in'] ) : 365 * DAY_IN_SECONDS;
 
-			set_transient( self::AUTH_DATA, $auth, $expires );
+			set_transient( self::AUTH_DATA, $auth, $this->expiry( $data ) );
 			set_transient( self::ACCESS_TOKEN, $auth['access_token'], 20 * HOUR_IN_SECONDS );
 			delete_transient( self::REFRESH_FAIL );
 			$this->clearCache();
