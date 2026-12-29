@@ -1,3 +1,5 @@
+import { decodeEntities } from '@wordpress/html-entities';
+
 import Image from '../child/Image';
 import PlayIcon from '../child/PlayIcon';
 import TwoIcon from '../child/TwoIcon';
@@ -10,7 +12,7 @@ const Default = ({ videos, attributes, onOpen }) => {
         const open = e => onOpen(index, e.currentTarget.ownerDocument);
 
         return cover_image_url && <div key={index} className='feedMainArea'>
-            <div className='feedItem' role='button' tabIndex={0} aria-label={title || ''} onClick={open} onKeyDown={e => ('Enter' === e.key || ' ' === e.key) && (e.preventDefault(), open(e))}>
+            <div className='feedItem' role='button' tabIndex={0} aria-label={decodeEntities(title) || ''} onClick={open} onKeyDown={e => ('Enter' === e.key || ' ' === e.key) && (e.preventDefault(), open(e))}>
                 <div className='feedItemImg square'>
                     <Image cover_image_url={cover_image_url} />
                 </div>

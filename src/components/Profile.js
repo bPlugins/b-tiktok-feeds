@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { decodeEntities } from '@wordpress/html-entities';
 import { tiktokVerifyIcon } from '../Const/icons';
 import { safeUrl } from '../Const/sanitize';
 
@@ -12,7 +13,7 @@ const Profile = ({ isProfileImg, userInfo, isDisplayName, isShareBtn, isFollowin
 
                 <div className='displayNameShare'>
                     {isDisplayName && <a href={safeUrl(userInfo.profile_deep_link)}>
-                        {userInfo.display_name}
+                        {decodeEntities(userInfo.display_name)}
                         {userInfo.is_verified && tiktokVerifyIcon}
                     </a>}
                     {isShareBtn && <a className='ttpShareBtn' href={safeUrl(userInfo.profile_deep_link)}>{__('Share', 'b-tiktok-feed')}</a>}
@@ -28,7 +29,7 @@ const Profile = ({ isProfileImg, userInfo, isDisplayName, isShareBtn, isFollowin
             </div>
 
             {isBio && <div className='user_bio'>
-                <p>{userInfo.bio_description}</p>
+                <p>{decodeEntities(userInfo.bio_description)}</p>
             </div>}
         </div>
     </div>;

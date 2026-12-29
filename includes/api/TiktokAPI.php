@@ -13,8 +13,8 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 		const VIDEO_LIST_ENDPOINT = 'https://open.tiktokapis.com/v2/video/list/?fields=';
 		const REFRESH_ENDPOINT    = 'https://api.bplugins.com/wp-json/tiktok/v1/refresh-token';
 
-		const USER_INFO_FIELDS  = 'avatar_url,display_name,bio_description,profile_deep_link,is_verified,follower_count,following_count,likes_count,video_count';
-		const VIDEO_LIST_FIELDS = 'cover_image_url,create_time,share_url,video_description,duration,height,width,id,title,embed_link,like_count,comment_count,share_count,view_count';
+		const USER_INFO_FIELDS  = 'avatar_url,display_name,bio_description,profile_deep_link,is_verified,follower_count,following_count,likes_count';
+		const VIDEO_LIST_FIELDS = 'id,title,cover_image_url,like_count,comment_count,view_count';
 
 		const AUTH_DATA    = 'ttp_tiktok_authorized_data';
 		const ACCESS_TOKEN = 'ttp_tiktok_access_token';
@@ -110,12 +110,9 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 				] ) );
 				$response = json_decode( wp_remote_retrieve_body( $response ), true );
 
-				$videos = [];
-				if ( ! empty( $response['data']['videos'] ) ) {
-					$videos = $response['data'];
-					if ( ! $cursor ) {
-						set_transient( self::VIDEOS . $max_count, $videos, self::VIDEO_CACHE );
-					}
+				$videos = $this->sanitizeVideos( $response );
+				if ( $videos && ! $cursor ) {
+					set_transient( self::VIDEOS . $max_count, $videos, self::VIDEO_CACHE );
 				}
 			}
 
@@ -126,14 +123,109 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 				] ) );
 				$response = json_decode( wp_remote_retrieve_body( $response ), true );
 
-				$user_info = [];
-				if ( ! empty( $response['data'] ) ) {
-					$user_info = $response['data'];
+				$user_info = $this->sanitizeUserInfo( $response );
+				if ( $user_info ) {
 					set_transient( self::USER_INFO, $user_info, self::USER_INFO_CACHE );
 				}
 			}
 
 			return compact( 'videos', 'user_info' );
+		}
+
+		// The video list from TikTok's response: only the fields the plugin asks for, each sanitized for its type.
+		private function sanitizeVideos( $response ) {
+			if ( empty( $response['data']['videos'] ) || ! is_array( $response['data']['videos'] ) ) {
+				return [];
+			}
+
+			$videos = [];
+			foreach ( $response['data']['videos'] as $video ) {
+				$video = $this->sanitizeFields( $video, [
+					'id'              => 'digits',
+					'title'           => 'text',
+					'cover_image_url' => 'url',
+					'like_count'      => 'int',
+					'comment_count'   => 'int',
+					'view_count'      => 'int',
+				] );
+				if ( ! empty( $video['id'] ) ) {
+					$videos[] = $video;
+				}
+			}
+			if ( ! $videos ) {
+				return [];
+			}
+
+			$paging = $this->sanitizeFields( $response['data'], [
+				'cursor'   => 'int',
+				'has_more' => 'bool',
+			] );
+
+			return array_merge( [ 'videos' => $videos ], $paging );
+		}
+
+		// The profile from TikTok's response, sanitized in the same way.
+		private function sanitizeUserInfo( $response ) {
+			$user = $this->sanitizeFields( $response['data']['user'] ?? [], [
+				'avatar_url'        => 'url',
+				'display_name'      => 'text',
+				'bio_description'   => 'textarea',
+				'profile_deep_link' => 'url',
+				'is_verified'       => 'bool',
+				'follower_count'    => 'int',
+				'following_count'   => 'int',
+				'likes_count'       => 'int',
+			] );
+
+			return $user ? [ 'user' => $user ] : [];
+		}
+
+		// The connected account's tokens, sanitized in the same way.
+		private function sanitizeAuth( $data ) {
+			return $this->sanitizeFields( $data, [
+				'access_token'  => 'text',
+				'refresh_token' => 'text',
+				'open_id'       => 'text',
+				'scope'         => 'text',
+				'token_type'    => 'text',
+			] );
+		}
+
+		// Keeps only the listed fields. A value that is not a scalar is dropped.
+		private function sanitizeFields( $data, $fields ) {
+			$clean = [];
+			if ( ! is_array( $data ) ) {
+				return $clean;
+			}
+
+			foreach ( $fields as $key => $type ) {
+				if ( ! isset( $data[ $key ] ) || ! is_scalar( $data[ $key ] ) ) {
+					continue;
+				}
+				$value = $data[ $key ];
+
+				switch ( $type ) {
+					case 'int':
+						$clean[ $key ] = absint( $value );
+						break;
+					case 'bool':
+						$clean[ $key ] = rest_sanitize_boolean( $value );
+						break;
+					case 'url':
+						$clean[ $key ] = esc_url_raw( (string) $value, [ 'https' ] );
+						break;
+					case 'digits':
+						$clean[ $key ] = preg_replace( '/\D/', '', (string) $value );
+						break;
+					case 'textarea':
+						$clean[ $key ] = sanitize_textarea_field( (string) $value );
+						break;
+					default:
+						$clean[ $key ] = sanitize_text_field( (string) $value );
+				}
+			}
+
+			return $clean;
 		}
 
 		// The access token lasts a day. When it has run out, bPlugins' TikTok app swaps the refresh token for a new one.
@@ -163,7 +255,9 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 			set_transient( self::ACCESS_TOKEN, $access_token, 20 * HOUR_IN_SECONDS );
 
 			if ( ! empty( $response['refresh_token'] ) && is_string( $response['refresh_token'] ) ) {
-				$auth['refresh_token'] = sanitize_text_field( $response['refresh_token'] );
+				// The record may come from an older version, so all of it is sanitized again.
+				$auth['refresh_token'] = $response['refresh_token'];
+				$auth                  = $this->sanitizeAuth( $auth );
 				$expires               = ! empty( $response['refresh_expires_in'] ) ? absint( $response['refresh_expires_in'] ) : 365 * DAY_IN_SECONDS;
 				set_transient( self::AUTH_DATA, $auth, $expires );
 			}
@@ -180,20 +274,15 @@ if ( ! class_exists( __NAMESPACE__ . '\Api' ) ) {
 				return;
 			}
 
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON; each field is sanitized below.
-			$data = json_decode( wp_unslash( $_GET['data'] ), true );
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON; sanitizeAuth() sanitizes each field.
+			$data = is_string( $_GET['data'] ) ? json_decode( wp_unslash( $_GET['data'] ), true ) : null;
 			if ( isset( $data['data'] ) ) {
 				$data = $data['data'];
 			}
-			if ( ! is_array( $data ) || empty( $data['access_token'] ) || empty( $data['refresh_token'] ) ) {
-				return;
-			}
 
-			$auth = [];
-			foreach ( [ 'access_token', 'refresh_token', 'open_id', 'scope', 'token_type' ] as $key ) {
-				if ( isset( $data[ $key ] ) && is_scalar( $data[ $key ] ) ) {
-					$auth[ $key ] = sanitize_text_field( (string) $data[ $key ] );
-				}
+			$auth = $this->sanitizeAuth( $data );
+			if ( empty( $auth['access_token'] ) || empty( $auth['refresh_token'] ) ) {
+				return;
 			}
 			$expires = ! empty( $data['refresh_expires_in'] ) ? absint( $data['refresh_expires_in'] ) : 365 * DAY_IN_SECONDS;
 

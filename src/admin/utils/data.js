@@ -94,6 +94,15 @@ export const welcomeInfo = (adminUrl) => ({
     changelogsReadMoreLabel: 'View More Changelogs',
     changelogs: [
         {
+            version: '1.1.1 – 29 December, 2026',
+            type: 'fix',
+            list: [
+                'The profile, video and account data received from TikTok is sanitized before it is stored.',
+                'Only the TikTok data that the block shows is requested.',
+                'The block settings no longer close the panels of other blocks and plugins.'
+            ]
+        },
+        {
             version: '1.1.0 – 13 December, 2026',
             type: 'update',
             list: [

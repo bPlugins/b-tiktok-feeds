@@ -4,7 +4,7 @@ Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: block, tiktok, feed, tiktok gallery, tiktok video
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -97,6 +97,12 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 6. Block settings, Style tab: Load More button colors and padding.
 
 == Changelog ==
+
+= 1.1.1 - 29 December, 2026 =
+* Fix: The profile, video and account data received from TikTok is sanitized, field by field, before it is stored.
+* Fix: The block settings no longer close the panels of other blocks and plugins.
+* Update: Only the TikTok data that the block shows is requested.
+* Update: React Router 7.18.8.
 
 = 1.1.0 - 13 December, 2026 =
 * Update: Removed the usage-data opt-in. The options and the shortcode that only Pro offers are no longer in this plugin; blocks saved with them show the default design.
@@ -205,11 +211,11 @@ The options that only Pro offers, the shortcode and the usage-data opt-in are re
 
 == Source Code ==
 
-The plugin's source code is public on GitHub: [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds). The source of this version is at tag [v1.1.0](https://github.com/bPlugins/b-tiktok-feeds/tree/v1.1.0).
+The plugin's source code is public on GitHub: [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds). The source of this version is at tag [v1.1.1](https://github.com/bPlugins/b-tiktok-feeds/tree/v1.1.1).
 
-The JavaScript and CSS in `build/` are compiled from the readable source in the `src/` folder of the public repository [github.com/bPlugins/b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) (tag `v1.1.0`). To build them yourself (Node.js 20 or newer):
+The JavaScript and CSS in `build/` are compiled from the readable source in the `src/` folder of the public repository [github.com/bPlugins/b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) (tag `v1.1.1`). To build them yourself (Node.js 20 or newer):
 
-1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.1.0` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) at tag `v2.3.0` into a folder named `bpl-tools` next to it.
+1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.1.1` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) at tag `v2.3.0` into a folder named `bpl-tools` next to it.
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
 3. In the `b-tiktok-feed` folder, run `npm install --legacy-peer-deps`, then `npm run build`.
 
@@ -222,7 +228,7 @@ Feeds for TikTok reads your videos from the services below. Each one is contacte
 = TikTok API (your profile and videos) =
 Used only after a site administrator connects a TikTok account with **Add TikTok Account** in the block settings.
 
-* **What is sent:** your server sends your TikTok access token to TikTok and asks for your profile (name, picture, biography, counts) and your latest videos (cover picture, title, link and counts), with the number of videos to show and, for Load More, TikTok's position in the list. No data about your users or your visitors is sent.
+* **What is sent:** your server sends your TikTok access token to TikTok and asks for your profile (name, picture, biography, link, verified badge and counts) and your latest videos (ID, cover picture, title and counts), with the number of videos to show and, for Load More, TikTok's position in the list. No data about your users or your visitors is sent.
 * **When:** when a page with the block is viewed, or the block is opened in the editor, and the profile kept by the plugin is older than five hours or the videos are older than an hour; when a visitor clicks **Load More**; and after you click **Clear Cache**. **Remove Authorization** deletes the tokens from your site.
 * **Endpoints:** `https://open.tiktokapis.com/v2/user/info/` and `https://open.tiktokapis.com/v2/video/list/`
 * **Terms:** https://www.tiktok.com/legal/page/global/tik-tok-developer-terms-of-service/en and https://www.tiktok.com/legal/page/global/terms-of-service/en — **Privacy:** https://www.tiktok.com/legal/page/row/privacy-policy/en
@@ -235,7 +241,7 @@ TikTok gives access tokens only to a registered TikTok app, so the connection ru
 * **Terms:** https://bplugins.com/terms-of-service/ — **Privacy:** https://bplugins.com/privacy-policy/
 
 = Video pictures, profile picture and the TikTok player (in your visitors' browsers) =
-* **What is sent:** on pages that show the block, your visitors' browsers (and yours in the editor) load the video cover pictures and the profile picture from TikTok's servers (`*.tiktokcdn.com`). When a visitor clicks a video, the TikTok player loads from `https://www.tiktok.com/embed/v2/` in the lightbox. Like any web request, this tells TikTok the visitor's IP address and browser, and the TikTok player may use cookies.
+* **What is sent:** on pages that show the block, your visitors' browsers (and yours in the editor) load the video cover pictures and the profile picture from TikTok's servers (such as `*.tiktokcdn.com` and `*.tiktokcdn-us.com`). When a visitor clicks a video, the TikTok player loads from `https://www.tiktok.com/embed/v2/` in the lightbox. Like any web request, this tells TikTok the visitor's IP address and browser, and the TikTok player may use cookies.
 * **When:** only on pages that show the block; the player only after a click.
 * **Terms:** https://www.tiktok.com/legal/page/global/terms-of-service/en — **Privacy:** https://www.tiktok.com/legal/page/row/privacy-policy/en
 
@@ -246,5 +252,5 @@ The pages under **Tools → Feeds for TikTok** send no request on their own. A s
 
 This plugin bundles the following libraries, compiled into `build/`.
 
-* **React Router 7.18.7** (MIT): moves between the pages under Tools → Feeds for TikTok. https://github.com/remix-run/react-router
+* **React Router 7.18.8** (MIT): moves between the pages under Tools → Feeds for TikTok. https://github.com/remix-run/react-router
 * **bpl-tools v2.3.0** (GPL-2.0-or-later): editor controls and the admin pages. In Feeds for TikTok it contacts no server. https://github.com/bPlugins/bpl-tools

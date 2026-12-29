@@ -11,9 +11,10 @@ export const generateString = (length) => {
     return result.trim();
 }
 
+// Opens one panel at a time, in this block's settings only.
 export const tabController = () => {
     setTimeout(() => {
-        const panelBodies = document.querySelectorAll('.components-panel__body-title button');
+        const panelBodies = document.querySelectorAll('.ttpTabPanel .components-panel__body-title button');
         panelBodies.forEach(item => {
             item.addEventListener('click', clickEveryItem);
         });
