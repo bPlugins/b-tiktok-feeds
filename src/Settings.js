@@ -69,37 +69,37 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 				<HelpPanel slug='b-tiktok-feed' docsLink='https://wptiktokfeed.com/docs' />
 
 				<PanelBody className='bPlPanelBody ttpPanelBody' title={__('Profile', 'b-tiktok-feed')} initialOpen={false}>
-					<ToggleControl className='mt20' label={__('Profile', 'b-tiktok-feed')} checked={isProfile} onChange={val => setAttributes({ isProfile: val })} />
+					<ToggleControl className='bPlMT20' label={__('Profile', 'b-tiktok-feed')} checked={isProfile} onChange={val => setAttributes({ isProfile: val })} />
 
 					{isProfile && <>
-						<ToggleControl label={__('Profile Image', 'b-tiktok-feed')} className='mt20' checked={isProfileImg} onChange={val => setAttributes({ isProfileImg: val })} />
+						<ToggleControl label={__('Profile Image', 'b-tiktok-feed')} className='bPlMT20' checked={isProfileImg} onChange={val => setAttributes({ isProfileImg: val })} />
 
-						<ToggleControl label={__('Display Name', 'b-tiktok-feed')} className='mt20' checked={isDisplayName} onChange={val => setAttributes({ isDisplayName: val })} />
+						<ToggleControl label={__('Display Name', 'b-tiktok-feed')} className='bPlMT20' checked={isDisplayName} onChange={val => setAttributes({ isDisplayName: val })} />
 
-						<ToggleControl label={__('Share Button', 'b-tiktok-feed')} className='mt20' checked={isShareBtn} onChange={val => setAttributes({ isShareBtn: val })} />
+						<ToggleControl label={__('Share Button', 'b-tiktok-feed')} className='bPlMT20' checked={isShareBtn} onChange={val => setAttributes({ isShareBtn: val })} />
 
-						<ToggleControl label={__('Following', 'b-tiktok-feed')} className='mt20' checked={isFollowing} onChange={val => setAttributes({ isFollowing: val })} />
+						<ToggleControl label={__('Following', 'b-tiktok-feed')} className='bPlMT20' checked={isFollowing} onChange={val => setAttributes({ isFollowing: val })} />
 
-						<ToggleControl label={__('Followers', 'b-tiktok-feed')} className='mt20' checked={isFollowers} onChange={val => setAttributes({ isFollowers: val })} />
+						<ToggleControl label={__('Followers', 'b-tiktok-feed')} className='bPlMT20' checked={isFollowers} onChange={val => setAttributes({ isFollowers: val })} />
 
-						<ToggleControl label={__('Total Likes', 'b-tiktok-feed')} className='mt20' checked={isTotalLike} onChange={val => setAttributes({ isTotalLike: val })} />
+						<ToggleControl label={__('Total Likes', 'b-tiktok-feed')} className='bPlMT20' checked={isTotalLike} onChange={val => setAttributes({ isTotalLike: val })} />
 
-						<ToggleControl label={__('Biography', 'b-tiktok-feed')} className='mt20' checked={isBio} onChange={val => setAttributes({ isBio: val })} />
+						<ToggleControl label={__('Biography', 'b-tiktok-feed')} className='bPlMT20' checked={isBio} onChange={val => setAttributes({ isBio: val })} />
 					</>}
 				</PanelBody>
 
 				<PanelBody className='bPlPanelBody' title={__('Layout', 'b-tiktok-feed')} initialOpen={false}>
-					<PanelRow className='mt20'>
+					<PanelRow className='bPlMT20'>
 						<Label mt='0'>{__('Videos Per Page', 'b-tiktok-feed')}</Label>
 						<DeviceSwitch device={feedDevice} onChange={val => setFeedDevice(val)} />
 					</PanelRow>
 					<RangeControl value={videosLists[feedDevice]} onChange={val => setAttributes({ videosLists: { ...videosLists, [feedDevice]: val } })} min={1} max={20} step={1} />
 
-					<UnitControl className='mt20' label={__('Column Gap:', 'b-tiktok-feed')} labelPosition='left' value={columnGap} onChange={val => setAttributes({ columnGap: val })} units={[pxUnit(30), perUnit(3), emUnit(2)]} isResetValueOnUnitChange={true} />
+					<UnitControl className='bPlMT20' label={__('Column Gap:', 'b-tiktok-feed')} labelPosition='left' value={columnGap} onChange={val => setAttributes({ columnGap: val })} units={[pxUnit(30), perUnit(3), emUnit(2)]} isResetValueOnUnitChange={true} />
 
-					<UnitControl className='mt20' label={__('Row Gap:', 'b-tiktok-feed')} labelPosition='left' value={rowGap} onChange={val => setAttributes({ rowGap: val })} units={[pxUnit(40), perUnit(3), emUnit(2.5)]} isResetValueOnUnitChange={true} />
+					<UnitControl className='bPlMT20' label={__('Row Gap:', 'b-tiktok-feed')} labelPosition='left' value={rowGap} onChange={val => setAttributes({ rowGap: val })} units={[pxUnit(40), perUnit(3), emUnit(2.5)]} isResetValueOnUnitChange={true} />
 
-					<PanelRow className='mt20'>
+					<PanelRow className='bPlMT20'>
 						<Label mt='0'>{__('Columns:', 'b-tiktok-feed')}</Label>
 						<DeviceSwitch device={device} onChange={val => setDevice(val)} />
 					</PanelRow>
@@ -109,11 +109,11 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 
 			{'style' === tab.name && <>
 				{isProfile && <PanelBody className='bPlPanelBody' title={__('Profile', 'b-tiktok-feed')} initialOpen={false}>
-					<SelectControl className='mt15 mb15' labelPosition='side' label={__('Alignment', 'b-tiktok-feed')} value={profileAlignment} onChange={val => setAttributes({ profileAlignment: val })} options={options.alignSelect} __nextHasNoMarginBottom />
+					<SelectControl className='bPlMT15 bPlMB15' labelPosition='side' label={__('Alignment', 'b-tiktok-feed')} value={profileAlignment} onChange={val => setAttributes({ profileAlignment: val })} options={options.alignSelect} __nextHasNoMarginBottom />
 
-					<ColorControl className='mb10' label={__('Background Color', 'b-tiktok-feed')} value={color(profilebgColor)} onChange={val => setAttributes({ profilebgColor: val })} defaultColor='#000' />
+					<ColorControl className='bPlMB10' label={__('Background Color', 'b-tiktok-feed')} value={color(profilebgColor)} onChange={val => setAttributes({ profilebgColor: val })} defaultColor='#000' />
 
-					<ColorControl className='mb10' label={__('Color', 'b-tiktok-feed')} value={color(globalPColor)}
+					<ColorControl className='bPlMB10' label={__('Color', 'b-tiktok-feed')} value={color(globalPColor)}
 						onChange={val => setAttributes({
 							globalPColor: val,
 							displayNameColor: val,

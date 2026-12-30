@@ -59,9 +59,9 @@ class ScopeSharedCss {
 
 		const scope = ':where(.btiktokControls, .btiktokControls *)';
 		const isOwn = selector => /\.(ttp|btiktok|wp-block-ttp)/.test(selector);
-		const isHelper = name => /^(mt|mb|ml|mr|gap)\d+$/.test(name);
+		const isHelper = name => /^bPl(MT|MB|ML|MR|Gap)\d+$/.test(name);
 		const unused = {
-			'index.css': /^(bPlBlockIcon|bPlNowEditing|bPlInspectorInfo|CalendarDay.*|DayPickerNavigation.*|rateUs|bPlAutoTab|mini|bPlToolbar|helpTooltip|bplItemTitle|addItem|itemAction|duplicateItem|removeItem|flex\d|bPlCustomPopover\w+|bPlColorPopover)$/,
+			'index.css': /^(bPlBlockIcon|bPlNowEditing|bPlInspectorInfo|CalendarDay.*|DayPickerNavigation.*|rateUs|bPlAutoTab|mini|bPlToolbar|helpTooltip|bplItemTitle|addItem|itemAction|duplicateItem|removeItem|helpItem|flex\d|bPlCustomPopover\w+|bPlColorPopover)$/,
 			'admin-dashboard.css': /^(bPlVideoModal.*|bPlDashboardDemosGallery|bPlDashboardButtons|outline|white|changelogBadge|actions)$/
 		};
 		const unusedKeyframes = /^(bPlVideoFadeIn|bPlVideoPop)$/;
@@ -102,9 +102,6 @@ class ScopeSharedCss {
 				let selectors = rule.selectors.filter(s => !classNames(s).some(c => unused[name].test(c) || ('index.css' === name && isHelper(c) && !new RegExp(`\\b${c}\\b`).test(js))));
 
 				if ('index.css' === name) {
-					// Rules for the whole editor: the width override goes, the full-width rule is for this block only.
-					selectors = selectors.filter(s => '.edit-post-visual-editor .editor-styles-wrapper' !== s);
-					selectors = [...new Set(selectors.map(s => (/^\.(block-editor-block-list__block|wp-block)\[data-align=full\]$/.test(s) ? '.wp-block-ttp-tiktok-player[data-align=full]' : s)))];
 					selectors = selectors.map(s => (isOwn(s) ? s : addScope(s.replace(/\.activeTab\b/g, '.btiktokActiveTab'))));
 				}
 
@@ -164,7 +161,7 @@ module.exports = {
 		...defaultConfig.module,
 		rules: [
 			...defaultConfig.module.rules,
-			{ test: /bpl-tools[\\/](Admin[\\/])?utils[\\/]icons\.js$/, enforce: 'pre', loader: require.resolve('./src/webpack/removeUpgradeIcons.js') },
+			{ test: /bpl-tools[\\/](Admin[\\/])?utils[\\/]icons\.js$/, enforce: 'pre', loader: require.resolve('./src/webpack/removeLockIcons.js') },
 			{ test: /bpl-tools[\\/]Components[\\/].*\.js$/, enforce: 'pre', loader: require.resolve('./src/webpack/markPopovers.js') }
 		]
 	},

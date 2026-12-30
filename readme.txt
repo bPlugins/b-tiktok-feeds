@@ -4,7 +4,7 @@ Donate link: https://www.buymeacoffee.com/abuhayat
 Tags: block, tiktok, feed, tiktok gallery, tiktok video
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.1.3
+Stable tag: 1.2.0
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -97,6 +97,12 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 6. Block settings, Style tab: Load More button colors and padding.
 
 == Changelog ==
+
+= 1.2.0 - 30 December, 2026 =
+* Fix: Requests that carry the TikTok tokens no longer follow a redirect to another address.
+* Fix: No more videos are stored than the feed asked for, and only the account details the plugin uses.
+* Fix: A feed with broken settings no longer stops the other feeds on the page.
+* Update: The block settings and the dashboard use version 3.2.1 of the shared bPlugins library.
 
 = 1.1.3 - 30 December, 2026 =
 * Fix: If TikTok does not answer, the feed keeps showing the last videos for up to six hours and the last profile for up to a day.
@@ -235,11 +241,11 @@ The options that only Pro offers, the shortcode and the usage-data opt-in are re
 
 == Source Code ==
 
-The plugin's source code is public on GitHub: [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds). The source of this version is at tag [v1.1.3](https://github.com/bPlugins/b-tiktok-feeds/tree/v1.1.3). Versions before 1.1.0 predate this repository, and their source is not in it.
+The plugin's source code is public on GitHub: [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds). The source of this version is at tag [v1.2.0](https://github.com/bPlugins/b-tiktok-feeds/tree/v1.2.0). Versions before 1.1.0 predate this repository, and their source is not in it.
 
-The JavaScript and CSS in `build/` are compiled from the readable source in the `src/` folder of the public repository [github.com/bPlugins/b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) (tag `v1.1.3`). To build them yourself (Node.js 20 or newer):
+The JavaScript and CSS in `build/` are compiled from the readable source in the `src/` folder of the public repository [github.com/bPlugins/b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) (tag `v1.2.0`). To build them yourself (Node.js 20 or newer):
 
-1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.1.3` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v2.3.0) at tag `v2.3.0` into a folder named `bpl-tools` next to it.
+1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.2.0` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v3.2.1) at tag `v3.2.1` into a folder named `bpl-tools` next to it.
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
 3. In the `b-tiktok-feed` folder, run `npm install --legacy-peer-deps`, then `npm run build`.
 
@@ -277,4 +283,4 @@ The pages under **Tools → Feeds for TikTok** send no request on their own. A s
 This plugin bundles the following libraries, compiled into `build/`.
 
 * **React Router 7.18.8** (MIT): moves between the pages under Tools → Feeds for TikTok. https://github.com/remix-run/react-router
-* **bpl-tools v2.3.0** (GPL-2.0-or-later): editor controls and the admin pages. In Feeds for TikTok it contacts no server. https://github.com/bPlugins/bpl-tools
+* **bpl-tools v3.2.1** (GPL-2.0-or-later): editor controls and the admin pages. In Feeds for TikTok it contacts no server. https://github.com/bPlugins/bpl-tools

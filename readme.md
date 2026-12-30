@@ -10,11 +10,11 @@ Source code of the [Feeds for TikTok](https://wordpress.org/plugins/b-tiktok-fee
 
 Node.js 20 or newer.
 
-1. Clone this repository into a folder named `b-tiktok-feed`, and [bpl-tools](https://github.com/bPlugins/bpl-tools) at tag `v2.3.0` into a folder named `bpl-tools` next to it:
+1. Clone this repository into a folder named `b-tiktok-feed`, and [bpl-tools](https://github.com/bPlugins/bpl-tools) at tag `v3.2.1` into a folder named `bpl-tools` next to it:
 
    ```sh
    git clone https://github.com/bPlugins/b-tiktok-feeds.git b-tiktok-feed
-   git clone --branch v2.3.0 https://github.com/bPlugins/bpl-tools.git bpl-tools
+   git clone --branch v3.2.1 https://github.com/bPlugins/bpl-tools.git bpl-tools
    ```
 
 2. Install and build:

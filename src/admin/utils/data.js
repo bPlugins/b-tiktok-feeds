@@ -94,6 +94,15 @@ export const welcomeInfo = (adminUrl) => ({
     changelogsReadMoreLabel: __('View More Changelogs', 'b-tiktok-feed'),
     changelogs: [
         {
+            version: '1.2.0 – 30 December, 2026',
+            type: 'fix',
+            list: [
+                __('Requests that carry the TikTok tokens no longer follow a redirect to another address.', 'b-tiktok-feed'),
+                __('No more videos are stored than the feed asked for.', 'b-tiktok-feed'),
+                __('A feed with broken settings no longer stops the other feeds on the page.', 'b-tiktok-feed')
+            ]
+        },
+        {
             version: '1.1.3 – 30 December, 2026',
             type: 'fix',
             list: [

@@ -20,7 +20,12 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (!feedsEl.dataset.attributes) {
 			return;
 		}
-		const attributes = JSON.parse(feedsEl.dataset.attributes);
+		let attributes;
+		try {
+			attributes = JSON.parse(feedsEl.dataset.attributes);
+		} catch (e) {
+			return; // Broken settings of one feed must not stop the others.
+		}
 		const id = feedsEl?.id;
 
 		createRoot(feedsEl).render(<>

@@ -47,9 +47,9 @@ class Api {
 		add_action( 'wp_ajax_b_tiktok_feed_clear', [ $this, 'ajaxClear' ] );
 	}
 
-	// A plain User-Agent, so the site's address is not sent with the request.
+	// A plain User-Agent, so the site's address is not sent with the request. No redirects: the tokens go to these addresses only.
 	private function request( $args ) {
-		return array_merge( [ 'timeout' => 8, 'user-agent' => 'FeedsForTikTok/' . B_TIKTOK_FEED_VERSION ], $args );
+		return array_merge( [ 'timeout' => 8, 'redirection' => 0, 'user-agent' => 'FeedsForTikTok/' . B_TIKTOK_FEED_VERSION ], $args );
 	}
 
 	private function getParam( $name ) {
@@ -191,7 +191,7 @@ class Api {
 		if ( isset( $answer['data']['has_more'] ) && ! isset( $answer['data']['videos'] ) ) {
 			$answer['data']['videos'] = [];
 		}
-		return $this->sanitizeVideos( $answer, true );
+		return $this->sanitizeVideos( $answer, $count );
 	}
 
 	// The stored answer is still new. A version before 1.1.3 stored no time: its answers are only shown while TikTok does not answer.
@@ -211,7 +211,7 @@ class Api {
 	// The first videos of a feed. Stored values are sanitized on the way out too, as an older version may have stored them.
 	private function getVideos( $count ) {
 		$stored = get_transient( self::VIDEOS . $count );
-		$videos = $this->sanitizeVideos( [ 'data' => $stored ], true );
+		$videos = $this->sanitizeVideos( [ 'data' => $stored ], $count );
 
 		if ( ( ! $videos || ! $this->isNew( $stored ) ) && ! get_transient( self::FAILED . 'videos_' . $count ) ) {
 			$new = $this->fetchVideos( $count );
@@ -229,7 +229,7 @@ class Api {
 	// One Load More page. Without an answer the result is empty; a page without videos has has_more set to false.
 	private function getPage( $count, $cursor ) {
 		$name = md5( $count . '|' . $cursor . '|' . get_transient( self::CLEARED ) );
-		$page = $this->sanitizeVideos( [ 'data' => get_transient( self::PAGE . $name ) ], true );
+		$page = $this->sanitizeVideos( [ 'data' => get_transient( self::PAGE . $name ) ], $count );
 
 		if ( ! $page && ! get_transient( self::FAILED . $name ) ) {
 			$page = $this->fetchVideos( $count, $cursor );
@@ -272,14 +272,14 @@ class Api {
 		return $user_info;
 	}
 
-	// The video list from TikTok's response: only the fields the plugin asks for, each sanitized for its type.
-	private function sanitizeVideos( $response, $allow_empty = false ) {
+	// The video list from TikTok's response: at most $count videos and only the fields the plugin asks for, each sanitized for its type.
+	private function sanitizeVideos( $response, $count ) {
 		if ( ! isset( $response['data']['videos'] ) || ! is_array( $response['data']['videos'] ) ) {
 			return [];
 		}
 
 		$videos = [];
-		foreach ( $response['data']['videos'] as $video ) {
+		foreach ( array_slice( $response['data']['videos'], 0, $count ) as $video ) {
 			$video = $this->sanitizeFields( $video, [
 				'id'              => 'digits',
 				'title'           => 'text',
@@ -291,9 +291,6 @@ class Api {
 			if ( ! empty( $video['id'] ) ) {
 				$videos[] = $video;
 			}
-		}
-		if ( ! $videos && ! $allow_empty ) {
-			return [];
 		}
 
 		$paging = $this->sanitizeFields( $response['data'], [
@@ -329,8 +326,6 @@ class Api {
 			'access_token'  => 'token',
 			'refresh_token' => 'token',
 			'open_id'       => 'text',
-			'scope'         => 'text',
-			'token_type'    => 'text',
 		] );
 	}
 

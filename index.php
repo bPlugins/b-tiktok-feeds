@@ -3,7 +3,7 @@
  * Plugin Name: Feeds for TikTok – Display Video Feeds in Grid Layouts
  * Plugin URI: https://wptiktokfeed.com/
  * Description: Show your TikTok profile and videos on your website with a block.
- * Version: 1.1.3
+ * Version: 1.2.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: bPlugins
@@ -22,7 +22,7 @@ if ( function_exists( 'btf_fs' ) ) {
 	return;
 }
 
-define( 'B_TIKTOK_FEED_VERSION', '1.1.3' );
+define( 'B_TIKTOK_FEED_VERSION', '1.2.0' );
 define( 'B_TIKTOK_FEED_FILE', __FILE__ );
 define( 'B_TIKTOK_FEED_URL', plugin_dir_url( __FILE__ ) );
 define( 'B_TIKTOK_FEED_PATH', plugin_dir_path( __FILE__ ) );
