@@ -3,6 +3,7 @@
 	<description>WordPress security, WordPress API and PHP 7.4+ compatibility rules for the plugin's PHP.</description>
 
 	<file>index.php</file>
+	<file>uninstall.php</file>
 	<file>includes</file>
 	<file>src/render.php</file>
 

@@ -1,7 +1,7 @@
 $primaryColor: #4527a4;
 
 .ttpTabPanel {
-    .sharePanelBody {
+    .btiktokSharePanel {
         .components-toggle-control {
             margin-top: 15px;
         }
@@ -22,7 +22,7 @@ $primaryColor: #4527a4;
         color: $primaryColor;
     }
 
-    .ttpLoading {
+    .btiktokLoading {
         color: $primaryColor !important;
         font-size: 21px !important;
         font-weight: bold !important;

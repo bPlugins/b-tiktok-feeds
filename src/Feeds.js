@@ -5,6 +5,23 @@ import { contentPreloader } from './Const/icons';
 import Default from './components/layout/Default';
 import Lightbox from './components/child/Lightbox';
 
+// Read when it is needed. A page saved by a page cache under 1.0.25 has the data under its old name.
+const pageData = () => window.bTikTokFeedData || window.ttpData || {};
+
+// A page cache may keep a page longer than its nonce lasts: then get a new nonce and ask once more.
+let freshNonce = '';
+const request = async (params, isRetry = false) => {
+	const url = query => `${pageData().ajaxUrl}?${new URLSearchParams(query)}`;
+	const res = await fetch(url({ ...params, action: 'b_tiktok_feed_videos', nonce: freshNonce || pageData().nonce })).then(r => r.json());
+
+	if ('expired' !== res?.data?.code || isRetry) {
+		return res;
+	}
+	const answer = await fetch(url({ action: 'b_tiktok_feed_nonce' }), { cache: 'no-store' }).then(r => r.json());
+	freshNonce = answer?.data || '';
+	return request(params, true);
+};
+
 const Feeds = (props) => {
 	const { attributes, isBackend = false, refreshKey = 0, react: { useEffect, useState } } = props;
 	const { isProfile, videosLists, columns, isProfileImg, isDisplayName, isShareBtn, isFollowing, isFollowers, isTotalLike, isBio, authorized } = attributes;
@@ -13,34 +30,42 @@ const Feeds = (props) => {
 	const [userInfo, setUserInfo] = useState({});
 	const [info, setInfo] = useState({});
 	const [loading, setLoading] = useState(false);
+	const [failed, setFailed] = useState(false);
 	const [lightbox, setLightbox] = useState(null);
 
 	const screenSize = window?.innerWidth;
 	const device = screenSize <= 576 ? 'mobile' : (screenSize <= 768 ? 'tablet' : 'desktop');
 	const count = videosLists?.[device] || 9;
 
-	const isAuthorized = isBackend ? authorized : !!bTikTokFeedData?.tiktokAuthorized;
+	const isAuthorized = isBackend ? authorized : !!pageData().tiktokAuthorized;
 
 	const fetchData = (cursor, reset = false) => {
 		setLoading(true);
-		const params = { action: 'b_tiktok_feed_videos', nonce: bTikTokFeedData?.nonce, max_count: count };
+		const params = { max_count: cursor ? info.count : count };
 		if (cursor) {
 			params.cursor = cursor;
 			params.cursor_key = info.cursorKey;
 		}
 
-		fetch(`${bTikTokFeedData?.ajaxUrl}?${new URLSearchParams(params)}`).then(res => res.json()).then(res => {
+		request(params).then(res => {
 			setLoading(false);
-			const list = res?.videos?.videos || [];
+			const page = res?.videos || {};
+			const list = page.videos || [];
 
 			// A failed Load More leaves the feed and the button as they are, to try again.
-			if (!reset && !list.length) {
+			const isFailed = !reset && !list.length && undefined === page.has_more;
+			setFailed(isFailed);
+			if (isFailed) {
 				return;
 			}
-			setInfo({ cursor: res?.videos?.cursor || '', cursorKey: res?.videos?.cursor_key || '', hasMore: !!res?.videos?.has_more });
+			// The key fits this number of videos only, also when the window gets narrower.
+			setInfo({ cursor: page.cursor || '', cursorKey: page.cursor_key || '', hasMore: !!(page.has_more && page.cursor_key), count: params.max_count });
 			setVideos(prev => (reset ? list : [...prev, ...list]));
 			setUserInfo(prev => res?.user_info?.user || (reset ? {} : prev));
-		}).catch(() => setLoading(false));
+		}).catch(() => {
+			setLoading(false);
+			setFailed(!reset);
+		});
 	};
 
 	useEffect(() => {
@@ -63,14 +88,15 @@ const Feeds = (props) => {
 			<h3>{__('Videos Not Found', 'b-tiktok-feed')}</h3>
 		</div>}
 
-		<div className={`ttpfeedItemArea ttpGrid ttpColumns-${columns.desktop} ttpColumns-tablet-${columns.tablet} ttpColumns-mobile-${columns.mobile}`}>
+		<div className={`ttpfeedItemArea btiktokGrid btiktokColumns-${columns.desktop} btiktokColumns-tablet-${columns.tablet} btiktokColumns-mobile-${columns.mobile}`}>
 			<Default attributes={attributes} videos={videos} onOpen={(index, doc) => setLightbox({ index, doc })} />
 		</div>
 
 		{loading ?
-			<div className='ttpPreloader'>{contentPreloader}</div>
+			<div className='btiktokPreloader'>{contentPreloader}</div>
 			: info?.hasMore && <div className='ttpHasMore'>
 				<button type='button' onClick={() => fetchData(info.cursor)}>{__('Load More', 'b-tiktok-feed')}</button>
+				{failed && <p role='status'>{__('The videos could not be loaded. Please try again later.', 'b-tiktok-feed')}</p>}
 			</div>}
 
 		{lightbox && <Lightbox

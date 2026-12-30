@@ -27,7 +27,7 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
       - name: Lint PHP files
-        run: find index.php includes src -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: find index.php uninstall.php includes src -name '*.php' -print0 | xargs -0 -n1 php -l
 
   phpcs:
     name: PHPCS (WordPress, PHPCompatibilityWP 7.4-)

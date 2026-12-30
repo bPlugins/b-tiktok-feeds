@@ -20,7 +20,8 @@ const Edit = props => {
 
 	const [refreshKey, setRefreshKey] = useState(0);
 
-	const id = `ttpTiktok-${cssId(attributes.cId)}`;
+	// Not the saved cId: a duplicated block has the same one.
+	const id = `ttpTiktok-${cssId(clientId)}`;
 
 	return <div {...useBlockProps()}>
 		<Settings attributes={attributes} setAttributes={setAttributes} onRefresh={() => setRefreshKey(key => key + 1)} />

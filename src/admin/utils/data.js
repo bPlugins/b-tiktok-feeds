@@ -9,7 +9,7 @@ export const dashboardInfo = (info) => {
     return {
         name: 'Feeds for TikTok',
         displayName: 'Feeds for TikTok – Display Video Feeds in Grid Layouts',
-        description: 'Feeds for TikTok is a block that shows your TikTok profile and videos on your website, with a lightbox player and a Load More button.',
+        description: __('Feeds for TikTok is a block that shows your TikTok profile and videos on your website, with a lightbox player and a Load More button.', 'b-tiktok-feed'),
         slug,
         version,
         displayOurPlugins: false,
@@ -23,27 +23,27 @@ export const dashboardInfo = (info) => {
 };
 
 // Each demo opens on the demo site in a new tab.
-export const demoInfo = {
+export const demoInfo = () => ({
     demos: [
         {
-            title: 'Free',
+            title: __('Free', 'b-tiktok-feed'),
             children: [
-                { title: 'Default', url: 'https://wptiktokfeed.com/demo/default/' },
-                { title: 'Only Videos', url: 'https://wptiktokfeed.com/demo/only-videos/' },
-                { title: 'Load 5 Videos', url: 'https://wptiktokfeed.com/demo/load-5-video/' }
+                { title: __('Default', 'b-tiktok-feed'), url: 'https://wptiktokfeed.com/demo/default/' },
+                { title: __('Only Videos', 'b-tiktok-feed'), url: 'https://wptiktokfeed.com/demo/only-videos/' },
+                { title: __('Load 5 Videos', 'b-tiktok-feed'), url: 'https://wptiktokfeed.com/demo/load-5-video/' }
             ]
         },
         {
-            title: 'Pro',
+            title: __('Pro', 'b-tiktok-feed'),
             children: [
-                { title: 'Card Profile (Pro)', url: 'https://wptiktokfeed.com/demo/card/' },
-                { title: 'Compact Profile (Pro)', url: 'https://wptiktokfeed.com/demo/compact/' },
-                { title: 'Slider (Pro)', url: 'https://wptiktokfeed.com/demo/default-profile-slider-horizontal/' },
-                { title: 'Masonry (Pro)', url: 'https://wptiktokfeed.com/demo/profile-masonry/' }
+                { title: __('Card Profile (Pro)', 'b-tiktok-feed'), url: 'https://wptiktokfeed.com/demo/card/' },
+                { title: __('Compact Profile (Pro)', 'b-tiktok-feed'), url: 'https://wptiktokfeed.com/demo/compact/' },
+                { title: __('Slider (Pro)', 'b-tiktok-feed'), url: 'https://wptiktokfeed.com/demo/default-profile-slider-horizontal/' },
+                { title: __('Masonry (Pro)', 'b-tiktok-feed'), url: 'https://wptiktokfeed.com/demo/profile-masonry/' }
             ]
         }
     ]
-};
+});
 
 export const proFeatures = () => [
     __('Slider and Masonry layouts', 'b-tiktok-feed'),
@@ -58,32 +58,32 @@ export const proFeatures = () => [
 ];
 
 export const welcomeInfo = (adminUrl) => ({
-    keywords: ['TikTok', 'Feed', 'Video'],
-    keywordsLabel: 'Block',
+    keywords: [__('TikTok', 'b-tiktok-feed'), __('Feed', 'b-tiktok-feed'), __('Video', 'b-tiktok-feed')],
+    keywordsLabel: __('Block', 'b-tiktok-feed'),
     gettingStarted: {
         tabs: [
             {
                 key: 'gutenberg',
-                label: 'Gutenberg',
+                label: __('Gutenberg', 'b-tiktok-feed'),
                 icon: gutenbergTabIcon,
                 video: 'https://www.youtube.com/watch?v=8BRnf0wbbdQ',
                 isYoutube: true,
                 steps: [
                     {
                         num: 1,
-                        title: 'Add the block',
-                        body: 'Open the block editor on any post or page. Click the <strong>+</strong> icon and search for <strong>B TikTok Feed</strong>.',
-                        link: { url: `${adminUrl}post-new.php`, label: 'Open Editor' }
+                        title: __('Add the block', 'b-tiktok-feed'),
+                        body: __('Open the block editor on any post or page. Click the <strong>+</strong> icon and search for <strong>B TikTok Feed</strong>.', 'b-tiktok-feed'),
+                        link: { url: `${adminUrl}post-new.php`, label: __('Open Editor', 'b-tiktok-feed') }
                     },
                     {
                         num: 2,
-                        title: 'Connect your TikTok account',
-                        body: 'In the block settings, click <strong>Add TikTok Account</strong>, log in to TikTok and allow access. You come back to the editor when it is done.'
+                        title: __('Connect your TikTok account', 'b-tiktok-feed'),
+                        body: __('In the block settings, click <strong>Add TikTok Account</strong>, log in to TikTok and allow access. You come back to the editor when it is done.', 'b-tiktok-feed')
                     },
                     {
                         num: 3,
-                        title: 'Publish',
-                        body: 'Choose what to show, the columns and the colors, then click Publish.'
+                        title: __('Publish', 'b-tiktok-feed'),
+                        body: __('Choose what to show, the columns and the colors, then click Publish.', 'b-tiktok-feed')
                     }
                 ]
             }
@@ -91,60 +91,71 @@ export const welcomeInfo = (adminUrl) => ({
     },
 
     changelogsLimit: 6,
-    changelogsReadMoreLabel: 'View More Changelogs',
+    changelogsReadMoreLabel: __('View More Changelogs', 'b-tiktok-feed'),
     changelogs: [
+        {
+            version: '1.1.3 – 30 December, 2026',
+            type: 'fix',
+            list: [
+                __('If TikTok does not answer, the feed keeps showing the last videos and the last profile.', 'b-tiktok-feed'),
+                __('Theme colors and the color of the gallery work.', 'b-tiktok-feed'),
+                __('Load More shows a message when the videos could not be loaded.', 'b-tiktok-feed'),
+                __('A feed on a page kept by a page cache for a long time still loads.', 'b-tiktok-feed'),
+                __('The block settings no longer change the look of other blocks\' settings.', 'b-tiktok-feed')
+            ]
+        },
         {
             version: '1.1.2 – 29 December, 2026',
             type: 'fix',
             list: [
-                'If TikTok does not answer, the plugin waits ten minutes before asking again.',
-                'Load More pages are kept for 15 minutes.',
-                'Saved colors are checked before the block settings show them.',
-                'The block\'s class names have a prefix, so they no longer clash with a theme.'
+                __('If TikTok does not answer, the plugin waits ten minutes before asking again.', 'b-tiktok-feed'),
+                __('Load More pages are kept for 15 minutes.', 'b-tiktok-feed'),
+                __('Saved colors are checked before the block settings show them.', 'b-tiktok-feed'),
+                __('The block\'s class names have a prefix, so they no longer clash with a theme.', 'b-tiktok-feed')
             ]
         },
         {
             version: '1.1.1 – 29 December, 2026',
             type: 'fix',
             list: [
-                'The profile, video and account data received from TikTok is sanitized before it is stored.',
-                'Only the TikTok data that the block shows is requested.',
-                'The block settings no longer close the panels of other blocks and plugins.'
+                __('The profile, video and account data received from TikTok is sanitized before it is stored.', 'b-tiktok-feed'),
+                __('Only the TikTok data that the block shows is requested.', 'b-tiktok-feed'),
+                __('The block settings no longer close the panels of other blocks and plugins.', 'b-tiktok-feed')
             ]
         },
         {
             version: '1.1.0 – 13 December, 2026',
             type: 'update',
             list: [
-                'Removed the usage-data opt-in and the options that only Pro offers.',
-                'TikTok is contacted only for a feed on the page, never just because the plugin is active.',
-                'Security and code-quality improvements.'
+                __('Removed the usage-data opt-in and the options that only Pro offers.', 'b-tiktok-feed'),
+                __('TikTok is contacted only for a feed on the page, never just because the plugin is active.', 'b-tiktok-feed'),
+                __('Security and code-quality improvements.', 'b-tiktok-feed')
             ]
         },
         {
             version: '1.0.25 – 18 January, 2026',
             type: 'fix',
-            list: ['The broken access control vulnerability has been fixed.']
+            list: [__('The broken access control vulnerability has been fixed.', 'b-tiktok-feed')]
         },
         {
             version: '1.0.24 – 20 December, 2025',
             type: 'fix',
-            list: ['Nonce check on admin_init.']
+            list: [__('Nonce check on admin_init.', 'b-tiktok-feed')]
         },
         {
             version: '1.0.23 – 18 November, 2025',
             type: 'fix',
-            list: ['Solved Patchstack vulnerability issues.']
+            list: [__('Solved Patchstack vulnerability issues.', 'b-tiktok-feed')]
         },
         {
             version: '1.0.22 – 11 August, 2025',
             type: 'fix',
-            list: ['The broken access control vulnerability has been resolved.']
+            list: [__('The broken access control vulnerability has been resolved.', 'b-tiktok-feed')]
         },
         {
             version: '1.0.21 – 18 April, 2025',
             type: 'update',
-            list: ['Compatible with WordPress 6.8.']
+            list: [__('Compatible with WordPress 6.8.', 'b-tiktok-feed')]
         }
     ]
 });

@@ -30,10 +30,11 @@ $primaryColor: #4527a4;
 
 		.ttpfeedItemArea {
 			position: relative;
+			color: #fff;
 
-			.ttpFeedMainArea {
+			.btiktokFeedMainArea {
 
-				.ttpFeedInfoArea {
+				.btiktokFeedInfoArea {
 					width: 100%;
 					height: 100%;
 					--webkit-backdrop-filter: blur(7.5px);
@@ -45,7 +46,7 @@ $primaryColor: #4527a4;
 					transition: 0.3s;
 					border-radius: 3px;
 
-					.ttpFeedItemInfo {
+					.btiktokFeedItemInfo {
 						display: flex;
 						align-items: center;
 						justify-content: center;
@@ -57,6 +58,7 @@ $primaryColor: #4527a4;
 						height: 100%;
 
 						p {
+							color: inherit;
 							display: flex;
 							align-items: center;
 							justify-content: center;
@@ -64,12 +66,12 @@ $primaryColor: #4527a4;
 							margin: 0px;
 
 							span {
-								color: #fff;
+								color: inherit;
 							}
 						}
 					}
 
-					.ttpFeedPlayCount {
+					.btiktokFeedPlayCount {
 						position: absolute;
 						width: 100%;
 						height: 100%;
@@ -78,24 +80,25 @@ $primaryColor: #4527a4;
 						padding: 10px 0px 0px 10px;
 
 						p {
+							color: inherit;
 							margin: 0px;
 							display: flex;
 							align-items: center;
 							column-gap: 5px;
 
 							span {
-								color: #fff;
+								color: inherit;
 							}
 						}
 					}
 				}
 
-				.ttpFeedItem {
+				.btiktokFeedItem {
 					height: 100%;
 					position: relative;
 					cursor: pointer;
 
-					.ttpFeedItemImg {
+					.btiktokFeedItemImg {
 						width: 100%;
 
 						img {
@@ -106,7 +109,7 @@ $primaryColor: #4527a4;
 						}
 					}
 
-					.ttpSquare {
+					.btiktokSquare {
 						position: relative;
 						width: 100%;
 
@@ -122,16 +125,16 @@ $primaryColor: #4527a4;
 				}
 			}
 
-			&.ttpGrid {
+			&.btiktokGrid {
 				display: grid;
 
-				.ttpFeedMainArea {
-					.ttpFeedItem {
-						.ttpFeedItemImg {
+				.btiktokFeedMainArea {
+					.btiktokFeedItem {
+						.btiktokFeedItemImg {
 							height: 100%;
 						}
 
-						.ttpFeedInfoArea {
+						.btiktokFeedInfoArea {
 
 							&:hover {
 								opacity: 1;
@@ -147,9 +150,16 @@ $primaryColor: #4527a4;
 
 		.ttpHasMore {
 			display: flex;
+			flex-wrap: wrap;
 			align-items: center;
 			justify-content: center;
 			column-gap: 15px;
+
+			p {
+				flex-basis: 100%;
+				margin: 10px 0 0;
+				text-align: center;
+			}
 
 			button {
 				display: inline-block;
@@ -169,7 +179,7 @@ $primaryColor: #4527a4;
 			}
 		}
 
-		.ttpPreloader {
+		.btiktokPreloader {
 			text-align: center;
 
 			svg {
@@ -177,14 +187,14 @@ $primaryColor: #4527a4;
 				height: 70px;
 			}
 
-			.ttpPreloaderBox {
+			.btiktokPreloaderBox {
 				transform-origin: 50px 50px;
-				animation: ttpPreloaderTurn 1.8s linear infinite;
+				animation: btiktokPreloaderTurn 1.8s linear infinite;
 			}
 
-			.ttpPreloaderFill {
+			.btiktokPreloaderFill {
 				transform-origin: 50px 27px;
-				animation: ttpPreloaderFill 1.8s linear infinite;
+				animation: btiktokPreloaderFill 1.8s linear infinite;
 			}
 		}
 
@@ -194,16 +204,16 @@ $primaryColor: #4527a4;
 			margin-bottom: 15px;
 
 			// Default Style 
-			.ttpUserProfileInfo {
+			.btiktokUserProfileInfo {
 				display: flex;
 				flex-direction: column;
 
-				.ttpProfileInfo {
+				.btiktokProfileInfo {
 					display: flex;
 					align-items: center;
 					column-gap: 20px;
 
-					.ttpProfileImg {
+					.btiktokProfileImg {
 						img {
 							width: 110px;
 							height: 110px;
@@ -211,7 +221,7 @@ $primaryColor: #4527a4;
 						}
 					}
 
-					.ttpDisplayNameShare {
+					.btiktokDisplayNameShare {
 						a {
 							text-transform: capitalize;
 							text-decoration: none;
@@ -235,7 +245,7 @@ $primaryColor: #4527a4;
 					}
 				}
 
-				.ttpSocialCount {
+				.btiktokSocialCount {
 					margin-top: 20px;
 					margin-bottom: 15px;
 
@@ -264,7 +274,7 @@ $primaryColor: #4527a4;
 					}
 				}
 
-				.ttpUserBio {
+				.btiktokUserBio {
 					p {
 						text-align: left;
 						font-weight: 400;
@@ -288,7 +298,7 @@ $primaryColor: #4527a4;
 	}
 }
 
-@keyframes ttpPreloaderFill {
+@keyframes btiktokPreloaderFill {
 	0% {
 		transform: scaleY(1);
 	}
@@ -299,7 +309,7 @@ $primaryColor: #4527a4;
 	}
 }
 
-@keyframes ttpPreloaderTurn {
+@keyframes btiktokPreloaderTurn {
 	0%,
 	72% {
 		transform: rotate(0);
@@ -378,11 +388,11 @@ $primaryColor: #4527a4;
 			position: absolute;
 			bottom: 16px;
 
-			&.ttpPrev {
+			&.btiktokPrev {
 				left: calc(50% - 60px);
 			}
 
-			&.ttpNext {
+			&.btiktokNext {
 				right: calc(50% - 60px);
 			}
 		}
@@ -392,14 +402,14 @@ $primaryColor: #4527a4;
 // Columns
 .wp-block-ttp-tiktok-player {
 	@for $i from 1 through 12 {
-		.ttpColumns-#{$i} {
+		.btiktokColumns-#{$i} {
 			grid-template-columns: repeat(#{$i}, 1fr);
 		}
 	}
 
 	@media (max-width: 768px) {
 		@for $i from 1 through 12 {
-			.ttpColumns-tablet-#{$i} {
+			.btiktokColumns-tablet-#{$i} {
 				grid-template-columns: repeat(#{$i}, 1fr);
 			}
 		}
@@ -407,7 +417,7 @@ $primaryColor: #4527a4;
 
 	@media (max-width: 576px) {
 		@for $i from 1 through 12 {
-			.ttpColumns-mobile-#{$i} {
+			.btiktokColumns-mobile-#{$i} {
 				grid-template-columns: repeat(#{$i}, 1fr);
 			}
 		}
@@ -416,32 +426,32 @@ $primaryColor: #4527a4;
 
 // Fixed design: typography, overlay and the 9:16 video picture.
 .wp-block-ttp-tiktok-player .ttptiktok {
-	.ttpfeedItemArea .ttpFeedMainArea .ttpFeedInfoArea {
+	.ttpfeedItemArea .btiktokFeedMainArea .btiktokFeedInfoArea {
 		background: #00000026;
 	}
 
-	.ttpFeedMainArea .ttpFeedItem .ttpSquare {
+	.btiktokFeedMainArea .btiktokFeedItem .btiktokSquare {
 		padding-top: 177.7778%;
 	}
 
-	.ttpProfile .ttpUserProfileInfo {
-		.ttpProfileInfo .ttpDisplayNameShare a:nth-child(1) {
+	.ttpProfile .btiktokUserProfileInfo {
+		.btiktokProfileInfo .btiktokDisplayNameShare a:nth-child(1) {
 			font-size: 32px;
 			font-weight: 700;
 			line-height: 135%;
 		}
 
-		.ttpProfileInfo .ttpDisplayNameShare .ttpShareBtn {
+		.btiktokProfileInfo .btiktokDisplayNameShare .ttpShareBtn {
 			font-size: 18px;
 			font-weight: 600;
 			line-height: 135%;
 		}
 
-		.ttpSocialCount ul li {
+		.btiktokSocialCount ul li {
 			font-size: 16px;
 		}
 
-		.ttpUserBio p {
+		.btiktokUserBio p {
 			font-size: 16px;
 			font-weight: 400;
 			line-height: 135%;
@@ -455,14 +465,14 @@ $primaryColor: #4527a4;
 	}
 
 	@media only screen and (max-width: 1024px) {
-		.ttpProfile .ttpUserProfileInfo {
-			.ttpProfileInfo .ttpDisplayNameShare a:nth-child(1) {
+		.ttpProfile .btiktokUserProfileInfo {
+			.btiktokProfileInfo .btiktokDisplayNameShare a:nth-child(1) {
 				font-size: 25px;
 			}
 
-			.ttpProfileInfo .ttpDisplayNameShare .ttpShareBtn,
-			.ttpSocialCount ul li,
-			.ttpUserBio p {
+			.btiktokProfileInfo .btiktokDisplayNameShare .ttpShareBtn,
+			.btiktokSocialCount ul li,
+			.btiktokUserBio p {
 				font-size: 15px;
 			}
 		}
@@ -473,16 +483,16 @@ $primaryColor: #4527a4;
 	}
 
 	@media only screen and (max-width: 640px) {
-		.ttpProfile .ttpUserProfileInfo {
-			.ttpProfileInfo .ttpDisplayNameShare a:nth-child(1) {
+		.ttpProfile .btiktokUserProfileInfo {
+			.btiktokProfileInfo .btiktokDisplayNameShare a:nth-child(1) {
 				font-size: 18px;
 			}
 
-			.ttpProfileInfo .ttpDisplayNameShare .ttpShareBtn {
+			.btiktokProfileInfo .btiktokDisplayNameShare .ttpShareBtn {
 				font-size: 13px;
 			}
 
-			.ttpUserBio p {
+			.btiktokUserBio p {
 				font-size: 14px;
 			}
 		}

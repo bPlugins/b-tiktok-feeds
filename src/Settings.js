@@ -4,8 +4,8 @@ import { InspectorControls } from '@wordpress/block-editor';
 import { PanelBody, PanelRow, TabPanel, ToggleControl, SelectControl, RangeControl, Button, __experimentalBoxControl as BoxControl, __experimentalUnitControl as UnitControl, Spinner } from '@wordpress/components';
 
 import { Label, ColorControl, ColorsControl, HelpPanel } from '../../bpl-tools/Components';
-import { BDevice } from '../../bpl-tools/Components/Deprecated';
 
+import DeviceSwitch from './components/DeviceSwitch';
 import { tabController, generateString } from './Const/functions';
 import { color, pickerColors } from './Const/sanitize';
 import options from './Const/options';
@@ -19,37 +19,36 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 	const [loading, setLoading] = useState(false);
 	const [postId, setPostId] = useState(null);
 
-	const ajax = (params) => fetch(`${bTikTokFeedData.ajaxUrl}?${new URLSearchParams({ action: 'b_tiktok_feed_clear', nonce: bTikTokFeedData?.nonce, ...params })}`).then(res => res.json());
-
-	const handleCacheClear = async () => {
+	// Asks the server and says so when it did not do it, for example because this screen was open for more than a day.
+	const clear = async (actionType, onDone) => {
 		setLoading(true);
 		try {
-			await ajax({ action_type: 'clear_cache' });
-		} finally {
-			setLoading(false);
-			onRefresh();
-		}
-	};
-
-	const handleUnauthorized = async () => {
-		setLoading(true);
-		try {
-			await ajax({ action_type: 'unauthorized' });
-			setAttributes({ authorized: false });
+			const params = { action: 'b_tiktok_feed_clear', nonce: bTikTokFeedData?.clearNonce, action_type: actionType };
+			const res = await fetch(`${bTikTokFeedData?.ajaxUrl}?${new URLSearchParams(params)}`).then(r => r.json());
+			if (!res?.success) {
+				throw new Error('refused');
+			}
+			onDone();
+		} catch (e) {
+			wp.data.dispatch('core/notices')?.createErrorNotice(__('This did not work. Please reload the page and try again.', 'b-tiktok-feed'), { type: 'snackbar' });
 		} finally {
 			setLoading(false);
 		}
 	};
+
+	const handleCacheClear = () => clear('clear_cache', onRefresh);
+	const handleUnauthorized = () => clear('unauthorized', () => setAttributes({ authorized: false }));
 
 	const handleAuthorize = async () => {
-		const pageUrl = `${bTikTokFeedData?.adminUrl}post.php?post=${postId}&action=edit`;
+		// The widgets screen and the site editor have no post to return to: come back to the same screen.
+		const pageUrl = /^\d+$/.test(String(postId ?? '')) ? `${bTikTokFeedData?.adminUrl}post.php?post=${postId}&action=edit` : `${window.location.origin}${window.location.pathname}`;
 
-		await wp.data.dispatch('core/editor').savePost();
+		await wp.data.dispatch('core/editor')?.savePost?.();
 		window.location.href = `https://api.bplugins.com/tiktok-landing/?${new URLSearchParams({ state: generateString(15), redirect_url: pageUrl, nonce: bTikTokFeedData?.dataGet })}`;
 	};
 
 	useEffect(() => {
-		setPostId(wp.data.select('core/editor').getCurrentPostId());
+		setPostId(wp.data.select('core/editor')?.getCurrentPostId?.());
 	}, []);
 
 	return <InspectorControls>
@@ -58,14 +57,14 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 				<Button className='ttpAuthBtn' onClick={handleUnauthorized} disabled={loading}>{__('Remove Authorization', 'b-tiktok-feed')}</Button>
 				<Button className='ttpAuthBtn' disabled={loading} onClick={handleCacheClear}>{__('Clear Cache', 'b-tiktok-feed')}</Button>
 
-				{loading && <h3 className='ttpLoading'><Spinner /></h3>}
+				{loading && <h3 className='btiktokLoading'><Spinner /></h3>}
 			</div>
 			: <div className='ttpAuthorization'>
 				<Button className='ttpAuthBtn' onClick={handleAuthorize}>{__('Add TikTok Account', 'b-tiktok-feed')}</Button>
 			</div>
 		}
 
-		{authorized && <TabPanel className='bPlTabPanel ttpTabPanel' activeClass='activeTab' tabs={generalStyleTabs} onSelect={() => tabController()}>{tab => <>
+		{authorized && <TabPanel className='bPlTabPanel ttpTabPanel btiktokControls' activeClass='btiktokActiveTab' tabs={generalStyleTabs} onSelect={() => tabController()}>{tab => <>
 			{'general' === tab.name && <>
 				<HelpPanel slug='b-tiktok-feed' docsLink='https://wptiktokfeed.com/docs' />
 
@@ -92,7 +91,7 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 				<PanelBody className='bPlPanelBody' title={__('Layout', 'b-tiktok-feed')} initialOpen={false}>
 					<PanelRow className='mt20'>
 						<Label mt='0'>{__('Videos Per Page', 'b-tiktok-feed')}</Label>
-						<BDevice device={feedDevice} onChange={val => setFeedDevice(val)} />
+						<DeviceSwitch device={feedDevice} onChange={val => setFeedDevice(val)} />
 					</PanelRow>
 					<RangeControl value={videosLists[feedDevice]} onChange={val => setAttributes({ videosLists: { ...videosLists, [feedDevice]: val } })} min={1} max={20} step={1} />
 
@@ -102,7 +101,7 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 
 					<PanelRow className='mt20'>
 						<Label mt='0'>{__('Columns:', 'b-tiktok-feed')}</Label>
-						<BDevice device={device} onChange={val => setDevice(val)} />
+						<DeviceSwitch device={device} onChange={val => setDevice(val)} />
 					</PanelRow>
 					<RangeControl value={columns[device]} onChange={val => setAttributes({ columns: { ...columns, [device]: val } })} min={1} max={6} step={1} beforeIcon='grid-view' />
 				</PanelBody>
@@ -128,7 +127,7 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 					<BoxControl label={__('Padding', 'b-tiktok-feed')} values={profilePadding} onChange={val => setAttributes({ profilePadding: val })} resetValues={{ top: 0, right: 0, bottom: 0, left: 0 }} units={[pxUnit(3), emUnit(2)]} />
 				</PanelBody>}
 
-				{isProfile && isShareBtn && <PanelBody className='bPlPanelBody sharePanelBody' title={__('Share Button', 'b-tiktok-feed')} initialOpen={false}>
+				{isProfile && isShareBtn && <PanelBody className='bPlPanelBody btiktokSharePanel' title={__('Share Button', 'b-tiktok-feed')} initialOpen={false}>
 					<BoxControl label={__('Padding', 'b-tiktok-feed')} values={btnPadding} onChange={val => setAttributes({ btnPadding: val })} units={[pxUnit(3), emUnit(2)]} resetValues={{ top: 0, right: 0, bottom: 0, left: 0 }} />
 
 					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={pickerColors(sharebtnColors)} onChange={val => setAttributes({ sharebtnColors: val })} defaults={{ color: '#fff', bg: '#ff3b5c' }} />
@@ -136,8 +135,8 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 					<ColorsControl label={__('Hover Colors', 'b-tiktok-feed')} value={pickerColors(sharebtnHoverColors)} onChange={val => setAttributes({ sharebtnHoverColors: val })} defaults={{ color: '#fff', bg: '#000' }} />
 				</PanelBody>}
 
-				<PanelBody className='bPlPanelBody sharePanelBody' title={__('Gallery', 'b-tiktok-feed')} initialOpen={false}>
-					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={pickerColors(layoutColors)} onChange={val => setAttributes({ layoutColors: val })} />
+				<PanelBody className='bPlPanelBody btiktokSharePanel' title={__('Gallery', 'b-tiktok-feed')} initialOpen={false}>
+					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={pickerColors(layoutColors)} onChange={val => setAttributes({ layoutColors: val })} defaults={{ color: '#fff' }} />
 				</PanelBody>
 
 				<PanelBody className='bPlPanelBody' title={__('Overlay', 'b-tiktok-feed')} initialOpen={false}>

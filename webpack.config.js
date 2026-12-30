@@ -44,54 +44,85 @@ class StripGoogleFontsImport {
 }
 
 /**
- * Keeps the shared editor styles (bpl-tools, read-only here) inside this plugin's own controls.
+ * Keeps the shared styles (bpl-tools, read-only here) inside this plugin's own controls.
  *
- * bpl-tools ships spacing helpers such as `.mt20` and a few rules for the whole editor. In the
- * editor stylesheet (`index.css`) the helpers are limited to this plugin's panels and the pop-overs
- * its controls open, the full-width rule to this block, and the editor width override is dropped.
+ * In the editor stylesheet (`index.css`) every shared rule matches only inside `.btiktokControls`, the
+ * class of this block's settings and of the pop-overs they open. So the settings of other blocks, also
+ * of other bPlugins blocks, keep their own look. `:where()` keeps each rule's specificity as it was.
  * Rules for components this plugin does not use are left out of `index.css` and `admin-dashboard.css`.
- * `:where()` keeps each rule's specificity as it was.
  */
-class ScopeSharedEditorCss {
+class ScopeSharedCss {
 	apply(compiler) {
 		const { Compilation, sources } = compiler.webpack;
 		const postcss = require('postcss');
-		const scope = ':where(.bPlPanelBody, .bPlTabPanel, .ttpPanelBody, .bPlDropdownPopover)';
-		const isHelper = selector => /^\.(mt|mb|ml|mr|gap)\d+$/.test(selector.trim());
+		const parser = require('postcss-selector-parser');
 
-		const unused = /\.(bPlBlockIcon|bPlNowEditing|bPlInspectorInfo|CalendarDay\w*|DayPickerNavigation\w*|rateUs|bPlVideoModal\w*|bPlDashboardDemosGallery)\b/;
+		const scope = ':where(.btiktokControls, .btiktokControls *)';
+		const isOwn = selector => /\.(ttp|btiktok|wp-block-ttp)/.test(selector);
+		const isHelper = name => /^(mt|mb|ml|mr|gap)\d+$/.test(name);
+		const unused = {
+			'index.css': /^(bPlBlockIcon|bPlNowEditing|bPlInspectorInfo|CalendarDay.*|DayPickerNavigation.*|rateUs|bPlAutoTab|mini|bPlToolbar|helpTooltip|bplItemTitle|addItem|itemAction|duplicateItem|removeItem|flex\d|bPlCustomPopover\w+|bPlColorPopover)$/,
+			'admin-dashboard.css': /^(bPlVideoModal.*|bPlDashboardDemosGallery|bPlDashboardButtons|outline|white|changelogBadge|actions)$/
+		};
+		const unusedKeyframes = /^(bPlVideoFadeIn|bPlVideoPop)$/;
 
-		const dropUnused = rule => {
-			const kept = rule.selectors.filter(s => !unused.test(s));
+		// Adds the scope to the last part of a selector, before a pseudo-element.
+		const addScope = selector => parser(root => root.each(sel => {
+			const last = sel.nodes.map(node => node.type).lastIndexOf('combinator') + 1;
+			const pseudo = sel.nodes.slice(last).find(node => 'pseudo' === node.type && /^::|^:(before|after)$/.test(node.value));
+			const where = parser.pseudo({ value: scope });
 
-			if (!kept.length) {
-				rule.remove();
-			} else if (kept.length < rule.selectors.length) {
-				rule.selectors = kept;
+			if (pseudo) {
+				sel.insertBefore(pseudo, where);
+			} else {
+				sel.append(where);
 			}
+		})).processSync(selector);
+
+		const classNames = (selector) => {
+			const names = [];
+			parser(root => root.walkClasses(node => names.push(node.value))).processSync(selector);
+			return names;
 		};
 
-		const scopeRule = rule => {
-			const selectors = rule.selectors.map(s => s.trim());
+		const process = (name, css, js) => {
+			const root = postcss.parse(css);
 
-			if ('.edit-post-visual-editor .editor-styles-wrapper' === selectors.join(',')) {
-				rule.remove();
-			} else if (selectors.every(s => /\[data-align=full\]$/.test(s) && /^\.(block-editor-block-list__block|wp-block)\[/.test(s))) {
-				rule.selectors = ['.wp-block-ttp-tiktok-player[data-align=full]'];
-			} else if (selectors.every(isHelper) || '.components-button.has-icon .dashicon' === selectors.join(',')) {
-				rule.selectors = selectors.map(s => `${scope} ${s}`);
-			}
+			root.walkAtRules(/keyframes$/, rule => {
+				if (unusedKeyframes.test(rule.params)) {
+					rule.remove();
+				}
+			});
+
+			root.walkRules(rule => {
+				if ('atrule' === rule.parent.type && /keyframes$/.test(rule.parent.name)) {
+					return;
+				}
+
+				let selectors = rule.selectors.filter(s => !classNames(s).some(c => unused[name].test(c) || ('index.css' === name && isHelper(c) && !new RegExp(`\\b${c}\\b`).test(js))));
+
+				if ('index.css' === name) {
+					// Rules for the whole editor: the width override goes, the full-width rule is for this block only.
+					selectors = selectors.filter(s => '.edit-post-visual-editor .editor-styles-wrapper' !== s);
+					selectors = [...new Set(selectors.map(s => (/^\.(block-editor-block-list__block|wp-block)\[data-align=full\]$/.test(s) ? '.wp-block-ttp-tiktok-player[data-align=full]' : s)))];
+					selectors = selectors.map(s => (isOwn(s) ? s : addScope(s.replace(/\.activeTab\b/g, '.btiktokActiveTab'))));
+				}
+
+				if (selectors.length) {
+					rule.selectors = selectors;
+				} else {
+					rule.remove();
+				}
+			});
+
+			return root.toString();
 		};
 
-		compiler.hooks.thisCompilation.tap('ScopeSharedEditorCss', compilation => {
-			compilation.hooks.processAssets.tap({ name: 'ScopeSharedEditorCss', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 2 }, assets => {
-				['index.css', 'admin-dashboard.css'].filter(name => assets[name]).forEach(name => {
-					const root = postcss.parse(assets[name].source().toString());
-					root.walkRules(dropUnused);
-					if ('index.css' === name) {
-						root.walkRules(scopeRule);
-					}
-					compilation.updateAsset(name, new sources.RawSource(root.toString()));
+		compiler.hooks.thisCompilation.tap('ScopeSharedCss', compilation => {
+			compilation.hooks.processAssets.tap({ name: 'ScopeSharedCss', stage: Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 2 }, assets => {
+				Object.keys(unused).filter(name => assets[name]).forEach(name => {
+					const js = assets[name.replace('.css', '.js')].source().toString();
+					compilation.updateAsset(name, new sources.RawSource(process(name, assets[name].source().toString(), js)));
 				});
 			});
 		});
@@ -133,14 +164,15 @@ module.exports = {
 		...defaultConfig.module,
 		rules: [
 			...defaultConfig.module.rules,
-			{ test: /bpl-tools[\\/](Admin[\\/])?utils[\\/]icons\.js$/, enforce: 'pre', loader: require.resolve('./src/webpack/removeUpgradeIcons.js') }
+			{ test: /bpl-tools[\\/](Admin[\\/])?utils[\\/]icons\.js$/, enforce: 'pre', loader: require.resolve('./src/webpack/removeUpgradeIcons.js') },
+			{ test: /bpl-tools[\\/]Components[\\/].*\.js$/, enforce: 'pre', loader: require.resolve('./src/webpack/markPopovers.js') }
 		]
 	},
 	plugins: [
 		...plugins,
 		new ESLintPlugin(),
 		new StripGoogleFontsImport(),
-		new ScopeSharedEditorCss(),
+		new ScopeSharedCss(),
 		new AssetPhpAbspathGuard()
 	],
 	optimization: {}

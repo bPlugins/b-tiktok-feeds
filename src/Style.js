@@ -4,7 +4,7 @@ const Style = ({ attributes, id }) => {
 	const { profilebgColor, profileAlignment, profilePadding, columnGap, rowGap, displayNameColor, btnPadding, layoutColors, sharebtnColors, sharebtnHoverColors, countNumColor, TextColor, bioColor, loadMoreBtnColors, viewLoadBtnPadding, loadMoreBtnHoverColors } = attributes;
 
 	const mainEl = `#${cssId(id)}`;
-	const profile = `${mainEl} .ttptiktok .ttpProfile .ttpUserProfileInfo`;
+	const profile = `${mainEl} .ttptiktok .ttpProfile .btiktokUserProfileInfo`;
 
 	return <style dangerouslySetInnerHTML={{
 		__html: `
@@ -22,28 +22,28 @@ const Style = ({ attributes, id }) => {
 			align-items: ${alignment(profileAlignment)};
 		}
 
-		${profile} .ttpDisplayNameShare a:nth-child(1) {
+		${profile} .btiktokDisplayNameShare a:nth-child(1) {
 			color: ${color(displayNameColor, '#fff') || '#fff'};
 		}
 
-		${profile} .ttpProfileInfo .ttpDisplayNameShare .ttpShareBtn {
+		${profile} .btiktokProfileInfo .btiktokDisplayNameShare .ttpShareBtn {
 			${colorsCSS(sharebtnColors)}
 			padding: ${box(btnPadding)};
 		}
 
-		${profile} .ttpProfileInfo .ttpDisplayNameShare .ttpShareBtn:hover {
+		${profile} .btiktokProfileInfo .btiktokDisplayNameShare .ttpShareBtn:hover {
 			${colorsCSS(sharebtnHoverColors)}
 		}
 
-		${profile} .ttpSocialCount ul li span {
+		${profile} .btiktokSocialCount ul li span {
 			color: ${color(countNumColor, '#fff')};
 		}
 
-		${profile} .ttpSocialCount ul li {
+		${profile} .btiktokSocialCount ul li {
 			color: ${color(TextColor, '#ffffffbf')};
 		}
 
-		${profile} .ttpUserBio p {
+		${profile} .btiktokUserBio p {
 			color: ${color(bioColor, '#fff')};
 		}
 

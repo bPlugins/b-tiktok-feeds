@@ -16,7 +16,7 @@ const App = (props) => {
             <Route path='/' element={<Layout {...props} />}>
                 <Route index element={<Welcome {...props} {...welcomeInfo(adminUrl)} />} />
                 <Route path='welcome' element={<Welcome {...props} {...welcomeInfo(adminUrl)} />} />
-                <Route path='demos' element={<Demos {...props} demoInfo={demoInfo} />} />
+                <Route path='demos' element={<Demos {...props} demoInfo={demoInfo()} />} />
                 <Route path='pricing' element={<Pro {...props} />} />
 
                 <Route path='*' element={<Navigate to='/welcome' replace />} />

@@ -1,17 +1,17 @@
 import { __ } from '@wordpress/i18n';
-import { decodeEntities } from '@wordpress/html-entities';
+import { decodeEntities } from '../Const/decode';
 import { tiktokVerifyIcon } from '../Const/icons';
 import { safeUrl } from '../Const/sanitize';
 
 const Profile = ({ isProfileImg, userInfo, isDisplayName, isShareBtn, isFollowing, isFollowers, isTotalLike, isBio }) => {
     return <div className='ttpProfile'>
-        <div className='ttpUserProfileInfo'>
-            <div className='ttpProfileInfo'>
-                {isProfileImg && <div className='ttpProfileImg'>
+        <div className='btiktokUserProfileInfo'>
+            <div className='btiktokProfileInfo'>
+                {isProfileImg && <div className='btiktokProfileImg'>
                     <img src={safeUrl(userInfo.avatar_url)} alt='' />
                 </div>}
 
-                <div className='ttpDisplayNameShare'>
+                <div className='btiktokDisplayNameShare'>
                     {isDisplayName && <a href={safeUrl(userInfo.profile_deep_link)}>
                         {decodeEntities(userInfo.display_name)}
                         {userInfo.is_verified && tiktokVerifyIcon}
@@ -20,7 +20,7 @@ const Profile = ({ isProfileImg, userInfo, isDisplayName, isShareBtn, isFollowin
                 </div>
             </div>
 
-            <div className='ttpSocialCount'>
+            <div className='btiktokSocialCount'>
                 <ul>
                     {isFollowing && <li><span>{userInfo.following_count}</span>{__('Following', 'b-tiktok-feed')}</li>}
                     {isFollowers && <li><span>{userInfo.follower_count}</span>{__('Followers', 'b-tiktok-feed')}</li>}
@@ -28,7 +28,7 @@ const Profile = ({ isProfileImg, userInfo, isDisplayName, isShareBtn, isFollowin
                 </ul>
             </div>
 
-            {isBio && <div className='ttpUserBio'>
+            {isBio && <div className='btiktokUserBio'>
                 <p>{decodeEntities(userInfo.bio_description)}</p>
             </div>}
         </div>

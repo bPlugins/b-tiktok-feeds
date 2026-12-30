@@ -1,5 +1,11 @@
 // The same checks as includes/attributes.php: values that go into the <style> element must match their type.
-const isColor = value => 'string' === typeof value && ('' === value.trim() || /^#[0-9a-f]{3,8}$/i.test(value.trim()) || /^(rgb|hsl)a?\(\s*[0-9.%\s,/]+\)$/i.test(value.trim()) || /^[a-z]{3,20}$/i.test(value.trim()));
+const numbers = '(?:[0-9.%\\s,\\/+-]|deg|grad|rad|turn|none)+';
+const plain = `#[0-9a-f]{3,8}|[a-z]{3,20}|(?:rgba?|hsla?|hwb|(?:ok)?lab|(?:ok)?lch)\\(${numbers}\\)`;
+const single = `(?:${plain}|var\\(\\s*--[a-z0-9_-]+\\s*(?:,\\s*(?:${plain})\\s*)?\\))`;
+const part = `${single}(?:\\s+[0-9.]+%)?\\s*`;
+const mix = `color-mix\\(\\s*in\\s+[a-z0-9-]{3,20}(?:\\s+(?:shorter|longer|increasing|decreasing)\\s+hue)?\\s*,\\s*${part},\\s*${part}\\)`;
+const colorPattern = new RegExp(`^(?:${single}|${mix})$`, 'i');
+const isColor = value => 'string' === typeof value && ('' === value.trim() || (value.trim().length <= 200 && colorPattern.test(value.trim())));
 // A CSS gradient made only of colours, angles and stops: no url(), quotes, semicolons or braces.
 const isGradient = value => 'string' === typeof value && value.length <= 500 && /^(repeating-)?(linear|radial|conic)-gradient\([a-z0-9#%.,()\s-]+\)$/i.test(value.trim()) && !/url|expression|image|attr/i.test(value);
 const isLength = value => /^-?\d*\.?\d+(px|%|em|rem|vw|vh)?$/.test(String(value ?? '').trim());

@@ -10,6 +10,6 @@ export const tiktokVerifyIcon = <svg xmlns="http://www.w3.org/2000/svg" width="2
 
 // Animated in style.scss, without ids: a page can show more than one feed.
 export const contentPreloader = <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-	<rect className="ttpPreloaderBox" fill="#000" stroke="#000" strokeWidth="4" x="25" y="25" width="50" height="50" />
-	<rect className="ttpPreloaderFill" x="27" y="27" fill="#fff" width="46" height="50" />
+	<rect className="btiktokPreloaderBox" fill="#000" stroke="#000" strokeWidth="4" x="25" y="25" width="50" height="50" />
+	<rect className="btiktokPreloaderFill" x="27" y="27" fill="#fff" width="46" height="50" />
 </svg>;

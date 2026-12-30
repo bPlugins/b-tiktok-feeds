@@ -4,6 +4,16 @@ import { useEffect, useState } from 'react';
 import './style.scss';
 import Style from './Style';
 import Feeds from './Feeds';
+import metadata from './block.json';
+
+// A page saved by a page cache before 1.1.3 holds the styles of that time: load the ones that fit this script.
+const script = document.currentScript?.src;
+if (script && !window.bTikTokFeedData?.version) {
+	const link = document.createElement('link');
+	link.rel = 'stylesheet';
+	link.href = new URL(`view.css?ver=${metadata.version}`, script).href;
+	document.head.appendChild(link);
+}
 
 document.addEventListener('DOMContentLoaded', () => {
 	document.querySelectorAll('.wp-block-ttp-tiktok-player').forEach(feedsEl => {
