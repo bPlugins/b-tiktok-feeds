@@ -23,7 +23,11 @@ class Api {
 	const PAUSED       = 'b_tiktok_feed_paused';
 	const PAGE         = 'b_tiktok_feed_page_';
 	const CLEARED      = 'b_tiktok_feed_cleared';
+	const BUSY         = 'b_tiktok_feed_busy_';
 	const REFRESHING   = 'b_tiktok_feed_refreshing';
+
+	// A copy of the tokens as an option: an object cache can lose a transient at any time.
+	const AUTH_OPTION = 'b_tiktok_feed_auth';
 
 	const MAX_COUNT = 20;
 
@@ -117,6 +121,7 @@ class Api {
 		if ( 'unauthorized' === $this->getParam( 'action_type' ) ) {
 			delete_transient( self::AUTH_DATA );
 			delete_transient( self::ACCESS_TOKEN );
+			delete_option( self::AUTH_OPTION );
 		}
 		$this->clearCache();
 
@@ -199,6 +204,18 @@ class Api {
 		return isset( $stored['fresh_until'] ) && $stored['fresh_until'] > time();
 	}
 
+	// Whether this view should ask TikTok. While one view asks, the others show the older copy.
+	private function mayFetch( $name, $stored, $has_copy ) {
+		if ( ( $has_copy && $this->isNew( $stored ) ) || get_transient( self::FAILED . $name ) ) {
+			return false;
+		}
+		if ( $has_copy && get_transient( self::BUSY . $name ) ) {
+			return false;
+		}
+		set_transient( self::BUSY . $name, 1, 45 );
+		return true;
+	}
+
 	// Remembers a failure, so that TikTok is not asked for the same thing on every view.
 	private function setFailed( $name, $has_copy ) {
 		// Another request is getting a new token right now, so the next view may succeed.
@@ -213,8 +230,9 @@ class Api {
 		$stored = get_transient( self::VIDEOS . $count );
 		$videos = $this->sanitizeVideos( [ 'data' => $stored ], $count );
 
-		if ( ( ! $videos || ! $this->isNew( $stored ) ) && ! get_transient( self::FAILED . 'videos_' . $count ) ) {
+		if ( $this->mayFetch( 'videos_' . $count, $stored, (bool) $videos ) ) {
 			$new = $this->fetchVideos( $count );
+			delete_transient( self::BUSY . 'videos_' . $count );
 			if ( $new ) {
 				$videos = $new;
 				set_transient( self::VIDEOS . $count, $new + [ 'fresh_until' => time() + self::VIDEOS_NEW ], self::VIDEOS_KEEP );
@@ -259,8 +277,9 @@ class Api {
 		$stored    = get_transient( self::USER_INFO );
 		$user_info = $this->sanitizeUserInfo( [ 'data' => $stored ] );
 
-		if ( ( ! $user_info || ! $this->isNew( $stored ) ) && ! get_transient( self::FAILED . 'user' ) ) {
+		if ( $this->mayFetch( 'user', $stored, (bool) $user_info ) ) {
 			$new = $this->sanitizeUserInfo( $this->fetch( self::USER_INFO_ENDPOINT . self::USER_INFO_FIELDS ) );
+			delete_transient( self::BUSY . 'user' );
 			if ( $new ) {
 				$user_info = $new;
 				set_transient( self::USER_INFO, $new + [ 'fresh_until' => time() + self::USER_NEW ], self::USER_KEEP );
@@ -385,14 +404,45 @@ class Api {
 		return get_transient( $name );
 	}
 
-	// The access token lasts a day. When it has run out, bPlugins' TikTok app swaps the refresh token for a new one.
-	private function getAccessToken() {
-		$access_token = get_transient( self::ACCESS_TOKEN );
-		if ( $access_token ) {
-			return $access_token;
+	private function storeAuth( $auth, $seconds ) {
+		set_transient( self::AUTH_DATA, $auth, $seconds );
+		update_option( self::AUTH_OPTION, [
+			'auth'    => $auth,
+			'expires' => time() + $seconds,
+		], false );
+	}
+
+	// The connected account's tokens, sanitized. If the transient is gone before its time, it is stored again from the option.
+	private function getAuth() {
+		$auth = $this->sanitizeAuth( get_transient( self::AUTH_DATA ) );
+		if ( ! empty( $auth['refresh_token'] ) ) {
+			return $auth;
 		}
 
-		$auth = get_transient( self::AUTH_DATA );
+		$copy = get_option( self::AUTH_OPTION );
+		$left = isset( $copy['expires'] ) ? (int) $copy['expires'] - time() : 0;
+		$auth = isset( $copy['auth'] ) ? $this->sanitizeAuth( $copy['auth'] ) : [];
+		// The Pro version deletes the transient when it takes over the account.
+		if ( $left <= 0 || empty( $auth['refresh_token'] ) || get_option( 'ttp_tiktok_accounts_migrated' ) ) {
+			return [];
+		}
+		set_transient( self::AUTH_DATA, $auth, $left );
+		return $auth;
+	}
+
+	public function isConnected() {
+		return (bool) $this->getAuth();
+	}
+
+	// The access token lasts a day. When it has run out, bPlugins' TikTok app swaps the refresh token for a new one.
+	private function getAccessToken() {
+		// Sanitized here too, as version 1.0.25 stored the tokens as they came.
+		$stored = $this->sanitizeAuth( [ 'access_token' => get_transient( self::ACCESS_TOKEN ) ] );
+		if ( ! empty( $stored['access_token'] ) ) {
+			return $stored['access_token'];
+		}
+
+		$auth = $this->getAuth();
 		if ( empty( $auth['refresh_token'] ) || get_transient( self::REFRESH_FAIL ) ) {
 			return false;
 		}
@@ -428,10 +478,8 @@ class Api {
 		set_transient( self::ACCESS_TOKEN, $access_token, 20 * HOUR_IN_SECONDS );
 
 		if ( ! empty( $tokens['refresh_token'] ) ) {
-			// The record may come from an older version, so all of it is sanitized again.
-			$auth                  = $this->sanitizeAuth( $auth );
 			$auth['refresh_token'] = $tokens['refresh_token'];
-			set_transient( self::AUTH_DATA, $auth, $this->expiry( $response ) );
+			$this->storeAuth( $auth, $this->expiry( $response ) );
 		}
 
 		return $access_token;
@@ -446,8 +494,8 @@ class Api {
 			return;
 		}
 
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON; sanitizeAuth() sanitizes each field.
-		$data = is_string( $_GET['data'] ) ? json_decode( wp_unslash( $_GET['data'] ), true ) : null;
+		// JSON with the tokens. sanitizeAuth() below checks each field again.
+		$data = json_decode( sanitize_text_field( wp_unslash( $_GET['data'] ) ), true );
 		if ( isset( $data['data'] ) ) {
 			$data = $data['data'];
 		}
@@ -457,7 +505,7 @@ class Api {
 			return;
 		}
 
-		set_transient( self::AUTH_DATA, $auth, $this->expiry( $data ) );
+		$this->storeAuth( $auth, $this->expiry( $data ) );
 		set_transient( self::ACCESS_TOKEN, $auth['access_token'], 20 * HOUR_IN_SECONDS );
 		delete_transient( self::REFRESH_FAIL );
 		$this->clearCache();

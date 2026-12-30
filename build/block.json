@@ -192,7 +192,7 @@
   "style": "file:./view.css",
   "render": "file:./render.php",
   "viewScript": [
-    "file:./view.js",
-    "b-tiktok-feed-data"
+    "b-tiktok-feed-data",
+    "file:./view.js"
   ]
 }

@@ -23,7 +23,7 @@ const request = async (params, isRetry = false) => {
 };
 
 const Feeds = (props) => {
-	const { attributes, isBackend = false, refreshKey = 0, react: { useEffect, useState } } = props;
+	const { attributes, isBackend = false, refreshKey = 0, react: { useEffect, useRef, useState } } = props;
 	const { isProfile, videosLists, columns, isProfileImg, isDisplayName, isShareBtn, isFollowing, isFollowers, isTotalLike, isBio, authorized } = attributes;
 
 	const [videos, setVideos] = useState([]);
@@ -32,6 +32,7 @@ const Feeds = (props) => {
 	const [loading, setLoading] = useState(false);
 	const [failed, setFailed] = useState(false);
 	const [lightbox, setLightbox] = useState(null);
+	const lastRequest = useRef(0);
 
 	const screenSize = window?.innerWidth;
 	const device = screenSize <= 576 ? 'mobile' : (screenSize <= 768 ? 'tablet' : 'desktop');
@@ -41,6 +42,8 @@ const Feeds = (props) => {
 
 	const fetchData = (cursor, reset = false) => {
 		setLoading(true);
+		// Only the answer to the last request counts: an earlier one may come later.
+		const id = ++lastRequest.current;
 		const params = { max_count: cursor ? info.count : count };
 		if (cursor) {
 			params.cursor = cursor;
@@ -48,6 +51,9 @@ const Feeds = (props) => {
 		}
 
 		request(params).then(res => {
+			if (id !== lastRequest.current) {
+				return;
+			}
 			setLoading(false);
 			const page = res?.videos || {};
 			const list = page.videos || [];
@@ -63,6 +69,9 @@ const Feeds = (props) => {
 			setVideos(prev => (reset ? list : [...prev, ...list]));
 			setUserInfo(prev => res?.user_info?.user || (reset ? {} : prev));
 		}).catch(() => {
+			if (id !== lastRequest.current) {
+				return;
+			}
 			setLoading(false);
 			setFailed(!reset);
 		});

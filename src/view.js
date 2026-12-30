@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import './style.scss';
 import Style from './Style';
@@ -15,7 +15,7 @@ if (script && !window.bTikTokFeedData?.version) {
 	document.head.appendChild(link);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+const start = () => {
 	document.querySelectorAll('.wp-block-ttp-tiktok-player').forEach(feedsEl => {
 		if (!feedsEl.dataset.attributes) {
 			return;
@@ -30,9 +30,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		createRoot(feedsEl).render(<>
 			<Style attributes={attributes} id={id} />
-			<Feeds attributes={attributes} isBackend={false} react={{ useEffect, useState }} />
+			<Feeds attributes={attributes} isBackend={false} react={{ useEffect, useRef, useState }} />
 		</>);
 
 		feedsEl?.removeAttribute('data-attributes');
 	});
-});
+};
+
+// An optimization plugin may run this script after the page has loaded.
+if ('loading' === document.readyState) {
+	document.addEventListener('DOMContentLoaded', start);
+} else {
+	start();
+}

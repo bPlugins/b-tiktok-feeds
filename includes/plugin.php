@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class B_TikTok_Feed {
 
 	private static $instance;
+	private $api;
 
 	public static function get_instance() {
 		if ( ! self::$instance ) {
@@ -15,7 +16,7 @@ class B_TikTok_Feed {
 	}
 
 	private function __construct() {
-		new BTikTokFeed\Api();
+		$this->api = new BTikTokFeed\Api();
 
 		add_action( 'init', [ $this, 'onInit' ] );
 		add_action( 'enqueue_block_assets', [ $this, 'registerAssets' ] );
@@ -32,7 +33,7 @@ class B_TikTok_Feed {
 		wp_localize_script( 'b-tiktok-feed-data', 'bTikTokFeedData', [
 			'version'          => B_TIKTOK_FEED_VERSION,
 			'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
-			'tiktokAuthorized' => false !== get_transient( 'ttp_tiktok_authorized_data' ),
+			'tiktokAuthorized' => $this->api->isConnected(),
 			'nonce'            => wp_create_nonce( 'b_tiktok_feed_fetch' ),
 			'clearNonce'       => current_user_can( 'manage_options' ) ? wp_create_nonce( 'b_tiktok_feed_clear' ) : '',
 			'canManage'        => current_user_can( 'manage_options' ),

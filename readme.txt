@@ -19,6 +19,8 @@ Feeds for TikTok is a block that shows your TikTok profile and your latest video
 
 The block reads your videos through TikTok's official API after you connect your TikTok account. See **External Services** below for what is sent to each service, and when.
 
+Feeds for TikTok is made by bPlugins. It is not affiliated with, endorsed by or sponsored by TikTok. TikTok is a trademark of its owner.
+
 = Quick start tutorial =
 https://www.youtube.com/watch?v=8BRnf0wbbdQ
 
@@ -37,7 +39,7 @@ https://www.youtube.com/watch?v=8BRnf0wbbdQ
 
 = Feeds for TikTok Pro =
 
-Feeds for TikTok Pro is a separate plugin, part of the [My Social Feeds](https://bplugins.com/products/tiktok-feed/pricing/) bundle. It adds:
+Feeds for TikTok Pro is a separate plugin, part of the [My Social Feeds](https://bplugins.com/products/my-social-feeds/pricing/) bundle. It adds:
 
 - Slider and Masonry layouts.
 - Card and Compact profile layouts.
@@ -102,6 +104,13 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 * Fix: Requests that carry the TikTok tokens no longer follow a redirect to another address.
 * Fix: No more videos are stored than the feed asked for, and only the account details the plugin uses.
 * Fix: A feed with broken settings no longer stops the other feeds on the page.
+* Fix: Tokens stored by an older version are checked before they are used.
+* Fix: The feed shows when an optimization plugin delays the scripts.
+* Fix: The TikTok connection stays when an object cache is cleared.
+* Fix: When the stored videos run out, one view asks TikTok for new ones and the others show the older ones.
+* Fix: The lightbox keeps the keyboard focus and gives it back when it closes. Videos without a title have a name for screen readers.
+* Fix: Gradients with colors such as rgb(0 0 0 / 50%) show on the page.
+* Fix: The editor preview shows the right number of videos after quick changes.
 * Update: The block settings and the dashboard use version 3.2.1 of the shared bPlugins library.
 
 = 1.1.3 - 30 December, 2026 =
@@ -164,7 +173,7 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 * Some problem fixed;
 
 = 1.0.19 - 19 Feb, 2025 =
-* ShortCode problem fixed;
+* ShortCode problem fixed (Pro)
 
 = 1.0.18 - 17 Dec, 2024 =
 * singleton patterns added.
@@ -182,7 +191,7 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 * Support all domain names before "wp-admin"
 
 = 1.0.13- 25 March, 24 =
-* Added option to show/hide video info in Masonry layout videos
+* Added option to show/hide video info in Masonry layout videos (Pro)
 
 = 1.0.12- 7 march,24 =
 * Tiktok API Problem solved
@@ -200,16 +209,16 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 * Some issues have been resolved
 
 = 1.0.7 =
-* View on TikTok button show/hide option
-* Modal content show/hide option
-* Layout select an option
-* Three types of layout: Default, Slider, Masonry
-* You can set the feed image ratio to one of the five types: Landscape, Horizontal, Square, Vertical, an
+* View on TikTok button show/hide option (Pro)
+* Modal content show/hide option (Pro)
+* Layout select an option (Pro)
+* Three types of layout: Default, Slider, Masonry (Pro)
+* You can set the feed image ratio to one of the five types: Landscape, Horizontal, Square, Vertical, an (Pro)
 * Gallery background color set
-* Overlay color set
+* Overlay color set (Pro)
 * Content icon size set
-* Button typography, colors, padding set option
-* Pattern set option
+* Button typography (Pro), colors, padding set option
+* Pattern set option (Pro)
 
 = 1.0.6 =
 * Title and Description responsive device added
@@ -218,7 +227,7 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 * Feeds are set according to the device option add
 
 = 1.0.4 =
-* ShortCode option add 
+* ShortCode option add (Pro)
 
 = 1.0.3 =
 * Share button and load more button color option update
@@ -227,7 +236,7 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 * Implement licenses System
 
 = 1.0.1 =
-* TikTok feed videos and profile Cache time set option
+* TikTok feed videos and profile Cache time set option (Pro)
 * Video per page option problem fix
 * All color option reset problem fix
 
@@ -284,3 +293,6 @@ This plugin bundles the following libraries, compiled into `build/`.
 
 * **React Router 7.18.8** (MIT): moves between the pages under Tools → Feeds for TikTok. https://github.com/remix-run/react-router
 * **bpl-tools v3.2.1** (GPL-2.0-or-later): editor controls and the admin pages. In Feeds for TikTok it contacts no server. https://github.com/bPlugins/bpl-tools
+* **Font Awesome Free** icons (CC BY 4.0), by Fonticons, Inc.: several icons in the feed, the block settings and the admin pages, such as play, comment and star. Colors and sizes are changed. https://fontawesome.com/license/free
+* **Feather** icons (MIT): some icons in the admin pages, such as shield and external link. https://github.com/feathericons/feather
+* **Google Material Icons** (Apache 2.0): the pause and full screen icons in the admin pages. https://github.com/google/material-design-icons

@@ -7,7 +7,7 @@ const mix = `color-mix\\(\\s*in\\s+[a-z0-9-]{3,20}(?:\\s+(?:shorter|longer|incre
 const colorPattern = new RegExp(`^(?:${single}|${mix})$`, 'i');
 const isColor = value => 'string' === typeof value && ('' === value.trim() || (value.trim().length <= 200 && colorPattern.test(value.trim())));
 // A CSS gradient made only of colours, angles and stops: no url(), quotes, semicolons or braces.
-const isGradient = value => 'string' === typeof value && value.length <= 500 && /^(repeating-)?(linear|radial|conic)-gradient\([a-z0-9#%.,()\s-]+\)$/i.test(value.trim()) && !/url|expression|image|attr/i.test(value);
+const isGradient = value => 'string' === typeof value && value.length <= 500 && /^(repeating-)?(linear|radial|conic)-gradient\([a-z0-9#%.,()\s/_-]+\)$/i.test(value.trim()) && !/url|expression|image|attr/i.test(value);
 const isLength = value => /^-?\d*\.?\d+(px|%|em|rem|vw|vh)?$/.test(String(value ?? '').trim());
 
 export const color = (value, fallback = '') => (isColor(value) ? value.trim() : fallback);

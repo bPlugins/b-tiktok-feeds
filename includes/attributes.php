@@ -36,7 +36,7 @@ class B_TikTok_Feed_Attributes {
 		$value = is_string( $value ) ? trim( $value ) : '';
 
 		if ( strlen( $value ) <= 500
-			&& preg_match( '/^(repeating-)?(linear|radial|conic)-gradient\([a-z0-9#%.,()\s-]+\)$/i', $value )
+			&& preg_match( '/^(repeating-)?(linear|radial|conic)-gradient\([a-z0-9#%.,()\s\/_-]+\)$/i', $value )
 			&& ! preg_match( '/url|expression|image|attr/i', $value ) ) {
 			return $value;
 		}

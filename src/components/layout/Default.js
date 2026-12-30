@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import { decodeEntities } from '../../Const/decode';
 
 import Image from '../child/Image';
@@ -12,7 +13,7 @@ const Default = ({ videos, attributes, onOpen }) => {
         const open = e => onOpen(index, e.currentTarget.ownerDocument);
 
         return cover_image_url && <div key={index} className='btiktokFeedMainArea'>
-            <div className='btiktokFeedItem' role='button' tabIndex={0} aria-label={decodeEntities(title) || ''} onClick={open} onKeyDown={e => ('Enter' === e.key || ' ' === e.key) && (e.preventDefault(), open(e))}>
+            <div className='btiktokFeedItem' role='button' tabIndex={0} aria-label={decodeEntities(title) || __('TikTok video', 'b-tiktok-feed')} onClick={open} onKeyDown={e => ('Enter' === e.key || ' ' === e.key) && (e.preventDefault(), open(e))}>
                 <div className='btiktokFeedItemImg btiktokSquare'>
                     <Image cover_image_url={cover_image_url} />
                 </div>

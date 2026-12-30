@@ -8,6 +8,7 @@ require_once __DIR__ . '/includes/cleanup.php';
 // Deletes the TikTok tokens and the stored videos and profile of the current site.
 function b_tiktok_feed_uninstall_site() {
 	b_tiktok_feed_delete_stored_data();
+	delete_option( 'b_tiktok_feed_auth' );
 
 	// My Social Feeds, which includes the Pro version, takes over the connected account when it first runs. Until then the tokens stay.
 	if ( ! function_exists( 'get_plugins' ) ) {

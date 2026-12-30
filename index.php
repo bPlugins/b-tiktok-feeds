@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Feeds for TikTok – Display Video Feeds in Grid Layouts
- * Plugin URI: https://wptiktokfeed.com/
+ * Plugin URI: https://bplugins.com/products/tiktok-feed/
  * Description: Show your TikTok profile and videos on your website with a block.
  * Version: 1.2.0
  * Requires at least: 6.5
@@ -11,6 +11,8 @@
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: b-tiktok-feed
+ *
+ * Bundled icons: Font Awesome Free (CC BY 4.0), Feather (MIT) and Google Material Icons (Apache 2.0). See readme.txt.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

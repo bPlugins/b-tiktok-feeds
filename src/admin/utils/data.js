@@ -16,7 +16,7 @@ export const dashboardInfo = (info) => {
         pages: {
             org: `https://wordpress.org/plugins/${slug}/`,
             docs: 'https://wptiktokfeed.com/docs',
-            pricing: 'https://bplugins.com/products/tiktok-feed/pricing/'
+            pricing: 'https://bplugins.com/products/my-social-feeds/pricing/'
         },
         adminUrl
     };
@@ -99,7 +99,9 @@ export const welcomeInfo = (adminUrl) => ({
             list: [
                 __('Requests that carry the TikTok tokens no longer follow a redirect to another address.', 'b-tiktok-feed'),
                 __('No more videos are stored than the feed asked for.', 'b-tiktok-feed'),
-                __('A feed with broken settings no longer stops the other feeds on the page.', 'b-tiktok-feed')
+                __('A feed with broken settings no longer stops the other feeds on the page.', 'b-tiktok-feed'),
+                __('The feed shows when an optimization plugin delays the scripts.', 'b-tiktok-feed'),
+                __('The TikTok connection stays when an object cache is cleared.', 'b-tiktok-feed')
             ]
         },
         {
