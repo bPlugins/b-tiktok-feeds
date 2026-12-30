@@ -245,7 +245,7 @@ The plugin's source code is public on GitHub: [b-tiktok-feeds](https://github.co
 
 The JavaScript and CSS in `build/` are compiled from the readable source in the `src/` folder of the public repository [github.com/bPlugins/b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) (tag `v1.2.0`). To build them yourself (Node.js 20 or newer):
 
-1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.2.0` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/v3.2.1) at tag `v3.2.1` into a folder named `bpl-tools` next to it.
+1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.2.0` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/35b497d28efe4dc308693da48592803bc8f5cde9) at tag `v3.2.1` (commit `35b497d`) into a folder named `bpl-tools` next to it.
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
 3. In the `b-tiktok-feed` folder, run `npm install --legacy-peer-deps`, then `npm run build`.
 

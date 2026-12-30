@@ -61,7 +61,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: bPlugins/bpl-tools
-          ref: v3.2.1
+          ref: 35b497d28efe4dc308693da48592803bc8f5cde9 # v3.2.1
           path: bpl-tools
       - uses: actions/setup-node@v7
         with:
