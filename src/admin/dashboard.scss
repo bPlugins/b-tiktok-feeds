@@ -33,3 +33,9 @@
         padding-left: 20px;
     }
 }
+
+// On a phone the two buttons under the steps go below each other.
+.bPlDashboard .bPlDashboardGettingStarted .docsActions {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+}

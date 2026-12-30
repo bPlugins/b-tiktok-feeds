@@ -1,10 +1,10 @@
-import { __ } from '@wordpress/i18n';
+import { __, isRTL } from '@wordpress/i18n';
 
 const options = {
 	alignSelect: [
-		{ label: __('Left', 'b-tiktok-feed'), value: 'flex-start' },
+		{ label: isRTL() ? __('Right', 'b-tiktok-feed') : __('Left', 'b-tiktok-feed'), value: 'flex-start' },
 		{ label: __('Center', 'b-tiktok-feed'), value: 'center' },
-		{ label: __('Right', 'b-tiktok-feed'), value: 'flex-end' },
+		{ label: isRTL() ? __('Left', 'b-tiktok-feed') : __('Right', 'b-tiktok-feed'), value: 'flex-end' },
 	],
 
 	generalStyleTabs: [

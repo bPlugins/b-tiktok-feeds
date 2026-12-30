@@ -3,7 +3,10 @@ import { decodeEntities } from '../Const/decode';
 import { tiktokVerifyIcon } from '../Const/icons';
 import { safeUrl } from '../Const/sanitize';
 
-const Profile = ({ isProfileImg, userInfo, isDisplayName, isShareBtn, isFollowing, isFollowers, isTotalLike, isBio }) => {
+const Profile = ({ isProfileImg, userInfo, isDisplayName, isShareBtn, isFollowing, isFollowers, isTotalLike, isBio, isBackend = false }) => {
+    // In the editor a click on a link would open TikTok in place of the editor.
+    const onClick = isBackend ? event => event.preventDefault() : undefined;
+
     return <div className='ttpProfile'>
         <div className='btiktokUserProfileInfo'>
             <div className='btiktokProfileInfo'>
@@ -12,11 +15,11 @@ const Profile = ({ isProfileImg, userInfo, isDisplayName, isShareBtn, isFollowin
                 </div>}
 
                 <div className='btiktokDisplayNameShare'>
-                    {isDisplayName && <a href={safeUrl(userInfo.profile_deep_link)}>
+                    {isDisplayName && <a onClick={onClick} href={safeUrl(userInfo.profile_deep_link)}>
                         {decodeEntities(userInfo.display_name)}
                         {userInfo.is_verified && tiktokVerifyIcon}
                     </a>}
-                    {isShareBtn && <a className='ttpShareBtn' href={safeUrl(userInfo.profile_deep_link)}>{__('Share', 'b-tiktok-feed')}</a>}
+                    {isShareBtn && <a className='ttpShareBtn' onClick={onClick} href={safeUrl(userInfo.profile_deep_link)}>{__('Share', 'b-tiktok-feed')}</a>}
                 </div>
             </div>
 

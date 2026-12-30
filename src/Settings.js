@@ -7,12 +7,13 @@ import { Label, ColorControl, ColorsControl, HelpPanel } from '../../bpl-tools/C
 
 import DeviceSwitch from './components/DeviceSwitch';
 import { tabController, generateString } from './Const/functions';
+import { setDisconnected } from './Const/connection';
 import { color, pickerColors } from './Const/sanitize';
 import options from './Const/options';
 const { generalStyleTabs, pxUnit, perUnit, emUnit } = options;
 
-const Settings = ({ attributes, setAttributes, onRefresh }) => {
-	const { isProfile, videosLists, profilebgColor, globalPColor, profileAlignment, profilePadding, btnPadding, sharebtnColors, sharebtnHoverColors, layoutColors, isProfileImg, isDisplayName, isShareBtn, isFollowing, isFollowers, isTotalLike, isBio, overlyIcon, loadMoreBtnColors, loadMoreBtnHoverColors, viewLoadBtnPadding, columns, columnGap, rowGap, authorized } = attributes;
+const Settings = ({ attributes, setAttributes, connected, onRefresh }) => {
+	const { isProfile, videosLists, profilebgColor, globalPColor, profileAlignment, profilePadding, btnPadding, sharebtnColors, sharebtnHoverColors, layoutColors, isProfileImg, isDisplayName, isShareBtn, isFollowing, isFollowers, isTotalLike, isBio, overlyIcon, loadMoreBtnColors, loadMoreBtnHoverColors, viewLoadBtnPadding, columns, columnGap, rowGap } = attributes;
 
 	const [device, setDevice] = useState('desktop');
 	const [feedDevice, setFeedDevice] = useState('desktop');
@@ -37,11 +38,30 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 	};
 
 	const handleCacheClear = () => clear('clear_cache', onRefresh);
-	const handleUnauthorized = () => clear('unauthorized', () => setAttributes({ authorized: false }));
+	const handleUnauthorized = () => clear('unauthorized', setDisconnected);
 
 	const handleAuthorize = async () => {
-		// The widgets screen and the site editor have no post to return to: come back to the same screen.
-		const pageUrl = /^\d+$/.test(String(postId ?? '')) ? `${bTikTokFeedData?.adminUrl}post.php?post=${postId}&action=edit` : `${window.location.origin}${window.location.pathname}`;
+		// Connecting leaves this screen. Say what happens to work that is not saved yet, and let the user stop.
+		const editor = wp.data.select('core/editor');
+		const hasPost = !!editor?.getCurrentPostId?.();
+		const isLive = ['publish', 'private', 'future'].includes(editor?.getCurrentPostAttribute?.('status'));
+		if (!hasPost && !window.confirm(__('Unsaved changes on this screen will be lost. Save them first. Go to TikTok now?', 'b-tiktok-feed'))) {
+			return;
+		}
+		if (hasPost && isLive && editor?.isEditedPostDirty?.() && !window.confirm(__('Your unsaved changes will be published before TikTok opens. Continue?', 'b-tiktok-feed'))) {
+			return;
+		}
+
+		// The widgets screen and the site editor have no post to return to: come back to the same address.
+		const here = new URL(window.location.href);
+		here.hash = '';
+		['data', 'nonce', 'state', 'b_tiktok_feed_connect'].forEach(name => here.searchParams.delete(name));
+		// In the Customizer, open the same section again.
+		const section = window.wp.customize?.state?.('expandedSection')?.get?.()?.id?.replace(/^widgets-inspector-/, '');
+		if (section) {
+			here.searchParams.set('autofocus[section]', section);
+		}
+		const pageUrl = /^\d+$/.test(String(postId ?? '')) ? `${bTikTokFeedData?.adminUrl}post.php?post=${postId}&action=edit` : here.href;
 
 		await wp.data.dispatch('core/editor')?.savePost?.();
 		window.location.href = `https://api.bplugins.com/tiktok-landing/?${new URLSearchParams({ state: generateString(15), redirect_url: pageUrl, nonce: bTikTokFeedData?.dataGet })}`;
@@ -52,7 +72,7 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 	}, []);
 
 	return <InspectorControls>
-		{!bTikTokFeedData?.canManage ? null : authorized ?
+		{!bTikTokFeedData?.canManage ? null : connected ?
 			<div className='ttpAuthorization'>
 				<Button className='ttpAuthBtn' onClick={handleUnauthorized} disabled={loading}>{__('Remove Authorization', 'b-tiktok-feed')}</Button>
 				<Button className='ttpAuthBtn' disabled={loading} onClick={handleCacheClear}>{__('Clear Cache', 'b-tiktok-feed')}</Button>
@@ -64,7 +84,7 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 			</div>
 		}
 
-		{authorized && <TabPanel className='bPlTabPanel ttpTabPanel btiktokControls' activeClass='btiktokActiveTab' tabs={generalStyleTabs} onSelect={() => tabController()}>{tab => <>
+		{connected && <TabPanel className='bPlTabPanel ttpTabPanel btiktokControls' activeClass='btiktokActiveTab' tabs={generalStyleTabs} onSelect={() => tabController()}>{tab => <>
 			{'general' === tab.name && <>
 				<HelpPanel slug='b-tiktok-feed' docsLink='https://wptiktokfeed.com/docs' />
 
@@ -103,7 +123,7 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 						<Label mt='0'>{__('Columns:', 'b-tiktok-feed')}</Label>
 						<DeviceSwitch device={device} onChange={val => setDevice(val)} />
 					</PanelRow>
-					<RangeControl value={columns[device]} onChange={val => setAttributes({ columns: { ...columns, [device]: val } })} min={1} max={6} step={1} beforeIcon='grid-view' />
+					<RangeControl value={columns[device]} onChange={val => setAttributes({ columns: { ...columns, [device]: val } })} min={1} max={12} step={1} beforeIcon='grid-view' />
 				</PanelBody>
 			</>}
 
@@ -137,6 +157,8 @@ const Settings = ({ attributes, setAttributes, onRefresh }) => {
 
 				<PanelBody className='bPlPanelBody btiktokSharePanel' title={__('Gallery', 'b-tiktok-feed')} initialOpen={false}>
 					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={pickerColors(layoutColors)} onChange={val => setAttributes({ layoutColors: val })} defaults={{ color: '#fff' }} />
+
+						{(layoutColors?.bg || 'gradient' === layoutColors?.bgType) && <Button variant='secondary' className='bPlMT10' onClick={() => setAttributes({ layoutColors: { color: layoutColors.color, bg: '' } })}>{__('Remove background', 'b-tiktok-feed')}</Button>}
 				</PanelBody>
 
 				<PanelBody className='bPlPanelBody' title={__('Overlay', 'b-tiktok-feed')} initialOpen={false}>

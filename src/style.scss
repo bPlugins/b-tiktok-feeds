@@ -141,6 +141,18 @@ $primaryColor: #4527a4;
 								transition: 0.3s;
 							}
 						}
+
+						&:focus-visible .btiktokFeedInfoArea {
+							opacity: 1;
+						}
+					}
+
+					// A touch screen has no hover: the counts always show, on a clear picture.
+					@media (hover: none) {
+						.btiktokFeedInfoArea {
+							opacity: 1;
+							backdrop-filter: none;
+						}
 					}
 				}
 			}
@@ -171,6 +183,10 @@ $primaryColor: #4527a4;
 				transition: 0.3s;
 				text-transform: capitalize;
 				margin-top: 20px;
+
+				&[aria-disabled="true"] {
+					opacity: 0.6;
+				}
 
 				&:hover {
 					border-color: #000;
@@ -211,9 +227,12 @@ $primaryColor: #4527a4;
 				.btiktokProfileInfo {
 					display: flex;
 					align-items: center;
+					flex-wrap: wrap;
 					column-gap: 20px;
 
 					.btiktokProfileImg {
+						flex-shrink: 0;
+
 						img {
 							width: 110px;
 							height: 110px;
@@ -222,11 +241,15 @@ $primaryColor: #4527a4;
 					}
 
 					.btiktokDisplayNameShare {
+						flex: 1 1 208px;
+						min-width: 0;
+						overflow-wrap: anywhere;
+
 						a {
 							text-transform: capitalize;
 							text-decoration: none;
 
-							&:nth-child(1) {
+							&:not(.ttpShareBtn) {
 								display: block;
 							}
 
@@ -253,6 +276,7 @@ $primaryColor: #4527a4;
 						margin: 0px;
 						padding: 0;
 						display: flex;
+						flex-wrap: wrap;
 						align-items: center;
 
 						li {
@@ -262,10 +286,10 @@ $primaryColor: #4527a4;
 							font-size: 16px;
 							font-weight: 400;
 							text-transform: capitalize;
-							margin-right: 8px;
+							margin-inline-end: 8px;
 
 							span {
-								padding-right: 4px;
+								padding-inline-end: 4px;
 								font-weight: bold;
 								font-size: 18px;
 								text-transform: uppercase;
@@ -282,6 +306,7 @@ $primaryColor: #4527a4;
 						line-height: 22px;
 						white-space: pre-line;
 						width: 300px;
+						max-width: 100%;
 						margin: 0px;
 						text-align: center;
 					}
@@ -435,7 +460,7 @@ $primaryColor: #4527a4;
 	}
 
 	.ttpProfile .btiktokUserProfileInfo {
-		.btiktokProfileInfo .btiktokDisplayNameShare a:nth-child(1) {
+		.btiktokProfileInfo .btiktokDisplayNameShare a:not(.ttpShareBtn) {
 			font-size: 32px;
 			font-weight: 700;
 			line-height: 135%;
@@ -466,7 +491,7 @@ $primaryColor: #4527a4;
 
 	@media only screen and (max-width: 1024px) {
 		.ttpProfile .btiktokUserProfileInfo {
-			.btiktokProfileInfo .btiktokDisplayNameShare a:nth-child(1) {
+			.btiktokProfileInfo .btiktokDisplayNameShare a:not(.ttpShareBtn) {
 				font-size: 25px;
 			}
 
@@ -484,7 +509,7 @@ $primaryColor: #4527a4;
 
 	@media only screen and (max-width: 640px) {
 		.ttpProfile .btiktokUserProfileInfo {
-			.btiktokProfileInfo .btiktokDisplayNameShare a:nth-child(1) {
+			.btiktokProfileInfo .btiktokDisplayNameShare a:not(.ttpShareBtn) {
 				font-size: 18px;
 			}
 

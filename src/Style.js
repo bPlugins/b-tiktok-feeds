@@ -1,4 +1,7 @@
+import metadata from './block.json';
 import { alignment, box, color, colorsCSS, cssId, length } from './Const/sanitize';
+
+const defaults = metadata.attributes;
 
 const Style = ({ attributes, id }) => {
 	const { profilebgColor, profileAlignment, profilePadding, columnGap, rowGap, displayNameColor, btnPadding, layoutColors, sharebtnColors, sharebtnHoverColors, countNumColor, TextColor, bioColor, loadMoreBtnColors, viewLoadBtnPadding, loadMoreBtnHoverColors } = attributes;
@@ -15,20 +18,20 @@ const Style = ({ attributes, id }) => {
 
 		${mainEl} .ttptiktok .ttpProfile {
 			background-color: ${color(profilebgColor, '#000')};
-			padding: ${box(profilePadding)};
+			padding: ${box(profilePadding, defaults.profilePadding.default)};
 		}
 
 		${profile} {
 			align-items: ${alignment(profileAlignment)};
 		}
 
-		${profile} .btiktokDisplayNameShare a:nth-child(1) {
+		${profile} .btiktokDisplayNameShare a:not(.ttpShareBtn) {
 			color: ${color(displayNameColor, '#fff') || '#fff'};
 		}
 
 		${profile} .btiktokProfileInfo .btiktokDisplayNameShare .ttpShareBtn {
 			${colorsCSS(sharebtnColors)}
-			padding: ${box(btnPadding)};
+			padding: ${box(btnPadding, defaults.btnPadding.default)};
 		}
 
 		${profile} .btiktokProfileInfo .btiktokDisplayNameShare .ttpShareBtn:hover {
@@ -49,7 +52,7 @@ const Style = ({ attributes, id }) => {
 
 		${mainEl} .ttptiktok .ttpHasMore button {
 			${colorsCSS(loadMoreBtnColors)}
-			padding: ${box(viewLoadBtnPadding)};
+			padding: ${box(viewLoadBtnPadding, defaults.viewLoadBtnPadding.default)};
 		}
 
 		${mainEl} .ttptiktok .ttpHasMore button:hover {

@@ -4,6 +4,10 @@ import Profile from './components/Profile';
 import { contentPreloader } from './Const/icons';
 import Default from './components/layout/Default';
 import Lightbox from './components/child/Lightbox';
+import { deviceNumbers } from './Const/sanitize';
+import metadata from './block.json';
+
+const defaults = metadata.attributes;
 
 // Read when it is needed. A page saved by a page cache under 1.0.25 has the data under its old name.
 const pageData = () => window.bTikTokFeedData || window.ttpData || {};
@@ -23,22 +27,25 @@ const request = async (params, isRetry = false) => {
 };
 
 const Feeds = (props) => {
-	const { attributes, isBackend = false, refreshKey = 0, react: { useEffect, useRef, useState } } = props;
-	const { isProfile, videosLists, columns, isProfileImg, isDisplayName, isShareBtn, isFollowing, isFollowers, isTotalLike, isBio, authorized } = attributes;
+	const { attributes, isBackend = false, connected = false, refreshKey = 0, react: { useEffect, useRef, useState } } = props;
+	const { isProfile, videosLists, isProfileImg, isDisplayName, isShareBtn, isFollowing, isFollowers, isTotalLike, isBio } = attributes;
 
 	const [videos, setVideos] = useState([]);
 	const [userInfo, setUserInfo] = useState({});
 	const [info, setInfo] = useState({});
-	const [loading, setLoading] = useState(false);
+	const [loading, setLoading] = useState(true);
 	const [failed, setFailed] = useState(false);
 	const [lightbox, setLightbox] = useState(null);
 	const lastRequest = useRef(0);
+	const gridRef = useRef(null);
+	const focusFrom = useRef(null);
 
 	const screenSize = window?.innerWidth;
 	const device = screenSize <= 576 ? 'mobile' : (screenSize <= 768 ? 'tablet' : 'desktop');
-	const count = videosLists?.[device] || 9;
+	const count = deviceNumbers(videosLists, defaults.videosLists.default, 20)[device];
+	const columns = deviceNumbers(attributes.columns, defaults.columns.default, 12);
 
-	const isAuthorized = isBackend ? authorized : !!pageData().tiktokAuthorized;
+	const isAuthorized = isBackend ? connected : !!pageData().tiktokAuthorized;
 
 	const fetchData = (cursor, reset = false) => {
 		setLoading(true);
@@ -58,10 +65,10 @@ const Feeds = (props) => {
 			const page = res?.videos || {};
 			const list = page.videos || [];
 
-			// A failed Load More leaves the feed and the button as they are, to try again.
-			const isFailed = !reset && !list.length && undefined === page.has_more;
+			const isFailed = !list.length && undefined === page.has_more;
 			setFailed(isFailed);
-			if (isFailed) {
+			// A failed Load More leaves the feed and the button as they are, to try again.
+			if (isFailed && !reset) {
 				return;
 			}
 			// The key fits this number of videos only, also when the window gets narrower.
@@ -73,7 +80,7 @@ const Feeds = (props) => {
 				return;
 			}
 			setLoading(false);
-			setFailed(!reset);
+			setFailed(true);
 		});
 	};
 
@@ -83,6 +90,23 @@ const Feeds = (props) => {
 		}
 	}, [refreshKey, videosLists, isAuthorized]);
 
+	// The keyboard focus moves from Load More to the first new video.
+	useEffect(() => {
+		if (null !== focusFrom.current) {
+			gridRef.current?.querySelectorAll('.btiktokFeedItem')[focusFrom.current]?.focus({ preventScroll: true });
+			focusFrom.current = null;
+		}
+	}, [videos]);
+
+	const loadMore = (e) => {
+		if (loading) {
+			return;
+		}
+		const button = e.currentTarget;
+		focusFrom.current = button === button.ownerDocument.activeElement ? gridRef.current.querySelectorAll('.btiktokFeedItem').length : null;
+		fetchData(info.cursor);
+	};
+
 	if (!isAuthorized) {
 		if (isBackend) {
 			return <div className='ttpUnAuthor'><h2>{__('Authorization Required', 'b-tiktok-feed')}</h2></div>;
@@ -91,22 +115,22 @@ const Feeds = (props) => {
 	}
 
 	return <div className='ttptiktok'>
-		{isProfile && <Profile isProfileImg={isProfileImg} userInfo={userInfo} isDisplayName={isDisplayName} isShareBtn={isShareBtn} isFollowing={isFollowing} isFollowers={isFollowers} isTotalLike={isTotalLike} isBio={isBio} />}
+		{isProfile && Object.keys(userInfo).length > 0 && <Profile isBackend={isBackend} isProfileImg={isProfileImg} userInfo={userInfo} isDisplayName={isDisplayName} isShareBtn={isShareBtn} isFollowing={isFollowing} isFollowers={isFollowers} isTotalLike={isTotalLike} isBio={isBio} />}
 
 		{!videos?.length && !loading && <div className='ttpEmptyVideo'>
-			<h3>{__('Videos Not Found', 'b-tiktok-feed')}</h3>
+			<h3>{failed ? __('The videos could not be loaded. Please try again later.', 'b-tiktok-feed') : __('Videos Not Found', 'b-tiktok-feed')}</h3>
 		</div>}
 
-		<div className={`ttpfeedItemArea btiktokGrid btiktokColumns-${columns.desktop} btiktokColumns-tablet-${columns.tablet} btiktokColumns-mobile-${columns.mobile}`}>
+		<div ref={gridRef} className={`ttpfeedItemArea btiktokGrid btiktokColumns-${columns.desktop} btiktokColumns-tablet-${columns.tablet} btiktokColumns-mobile-${columns.mobile}`}>
 			<Default attributes={attributes} videos={videos} onOpen={(index, doc) => setLightbox({ index, doc })} />
 		</div>
 
-		{loading ?
-			<div className='btiktokPreloader'>{contentPreloader}</div>
-			: info?.hasMore && <div className='ttpHasMore'>
-				<button type='button' onClick={() => fetchData(info.cursor)}>{__('Load More', 'b-tiktok-feed')}</button>
-				{failed && <p role='status'>{__('The videos could not be loaded. Please try again later.', 'b-tiktok-feed')}</p>}
-			</div>}
+		{loading && <div className='btiktokPreloader'>{contentPreloader}</div>}
+
+		{info?.hasMore && <div className='ttpHasMore'>
+			<button type='button' aria-disabled={loading} onClick={loadMore}>{__('Load More', 'b-tiktok-feed')}</button>
+			{failed && <p role='status'>{__('The videos could not be loaded. Please try again later.', 'b-tiktok-feed')}</p>}
+		</div>}
 
 		{lightbox && <Lightbox
 			videos={videos}

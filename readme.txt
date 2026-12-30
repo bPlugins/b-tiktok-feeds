@@ -111,6 +111,14 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 * Fix: The lightbox keeps the keyboard focus and gives it back when it closes. Videos without a title have a name for screen readers.
 * Fix: Gradients with colors such as rgb(0 0 0 / 50%) show on the page.
 * Fix: The editor preview shows the right number of videos after quick changes.
+* Fix: Add TikTok Account asks before it publishes or loses unsaved changes, and a failed connection shows a message.
+* Fix: A click on the name or the Share button in the editor no longer opens TikTok in place of the editor.
+* Fix: The profile picture stays round on phones and next to long names. The Share button keeps its own text size when the name is hidden.
+* Fix: Remove Authorization reaches every block on the screen, and opening a post no longer marks it as changed.
+* Fix: The profile shows only when there is one, and a feed that could not be loaded says so.
+* Fix: The like, comment and view counts show on touch screens and with the keyboard.
+* Fix: The gallery background can be removed, and up to 12 columns can be chosen.
+* Update: The block preview in the inserter is a drawing and asks TikTok for nothing. Pages without the block no longer read the connection.
 * Update: The block settings and the dashboard use version 3.2.1 of the shared bPlugins library.
 
 = 1.1.3 - 30 December, 2026 =

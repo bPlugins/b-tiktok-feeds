@@ -7,12 +7,22 @@ const mix = `color-mix\\(\\s*in\\s+[a-z0-9-]{3,20}(?:\\s+(?:shorter|longer|incre
 const colorPattern = new RegExp(`^(?:${single}|${mix})$`, 'i');
 const isColor = value => 'string' === typeof value && ('' === value.trim() || (value.trim().length <= 200 && colorPattern.test(value.trim())));
 // A CSS gradient made only of colours, angles and stops: no url(), quotes, semicolons or braces.
-const isGradient = value => 'string' === typeof value && value.length <= 500 && /^(repeating-)?(linear|radial|conic)-gradient\([a-z0-9#%.,()\s/_-]+\)$/i.test(value.trim()) && !/url|expression|image|attr/i.test(value);
+const isBalanced = (value) => {
+	let open = 0;
+	return [...value].every(char => (open += { '(': 1, ')': -1 }[char] || 0) >= 0) && 0 === open;
+};
+const isGradient = value => 'string' === typeof value && value.length <= 500 && /^(repeating-)?(linear|radial|conic)-gradient\([a-z0-9#%.,()\s/_-]+\)$/i.test(value.trim()) && !/url|expression|image|attr/i.test(value) && isBalanced(value);
 const isLength = value => /^-?\d*\.?\d+(px|%|em|rem|vw|vh)?$/.test(String(value ?? '').trim());
 
 export const color = (value, fallback = '') => (isColor(value) ? value.trim() : fallback);
 export const length = (value, fallback = '0') => (isLength(value) ? String(value).trim() : fallback);
-export const box = (value, fallback = '0') => ['top', 'right', 'bottom', 'left'].map(side => length(value?.[side], fallback)).join(' ');
+// A side without a valid value has the block's default, as on the page.
+export const box = (value, defaults) => ['top', 'right', 'bottom', 'left'].map(side => length(value?.[side], defaults[side])).join(' ');
+// A number for each device, as B_TikTok_Feed_Attributes in PHP reads it.
+export const deviceNumbers = (value, defaults, max) => Object.fromEntries(['desktop', 'tablet', 'mobile'].map((device) => {
+	const number = parseInt(value?.[device], 10);
+	return [device, Number.isNaN(number) ? defaults[device] : Math.max(1, Math.min(max, number))];
+}));
 // A gradient is kept only if it passes isGradient; with none set, getColorsCSS uses its default, as the control shows.
 export const colors = (value) => {
 	const clean = { color: color(value?.color), bg: color(value?.bg) };

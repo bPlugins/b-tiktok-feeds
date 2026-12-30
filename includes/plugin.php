@@ -7,6 +7,7 @@ class B_TikTok_Feed {
 
 	private static $instance;
 	private $api;
+	private $has_data = false;
 
 	public static function get_instance() {
 		if ( ! self::$instance ) {
@@ -19,16 +20,21 @@ class B_TikTok_Feed {
 		$this->api = new BTikTokFeed\Api();
 
 		add_action( 'init', [ $this, 'onInit' ] );
-		add_action( 'enqueue_block_assets', [ $this, 'registerAssets' ] );
+		add_action( 'enqueue_block_editor_assets', [ $this, 'addScriptData' ] );
 	}
 
 	public function onInit() {
+		// Data for the block's scripts, which list b-tiktok-feed-data in block.json.
+		wp_register_script( 'b-tiktok-feed-data', false, [], B_TIKTOK_FEED_VERSION, false );
 		register_block_type( B_TIKTOK_FEED_PATH . 'build' );
 	}
 
-	// Data for the block's scripts, which list b-tiktok-feed-data in block.json; it is printed only where the block is.
-	public function registerAssets() {
-		wp_register_script( 'b-tiktok-feed-data', false, [], B_TIKTOK_FEED_VERSION, false );
+	// Called in the editor and by render.php, so a page without the block reads nothing.
+	public function addScriptData() {
+		if ( $this->has_data ) {
+			return;
+		}
+		$this->has_data = true;
 
 		wp_localize_script( 'b-tiktok-feed-data', 'bTikTokFeedData', [
 			'version'          => B_TIKTOK_FEED_VERSION,
@@ -36,6 +42,7 @@ class B_TikTok_Feed {
 			'tiktokAuthorized' => $this->api->isConnected(),
 			'nonce'            => wp_create_nonce( 'b_tiktok_feed_fetch' ),
 			'clearNonce'       => current_user_can( 'manage_options' ) ? wp_create_nonce( 'b_tiktok_feed_clear' ) : '',
+			'connectFailed'    => $this->api->isConnectFailed(),
 			'canManage'        => current_user_can( 'manage_options' ),
 			'adminUrl'         => admin_url(),
 			'dataGet'          => current_user_can( 'manage_options' ) ? wp_create_nonce( 'b_tiktok_feed_auth' ) : '',

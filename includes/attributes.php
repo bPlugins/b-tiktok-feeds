@@ -37,10 +37,23 @@ class B_TikTok_Feed_Attributes {
 
 		if ( strlen( $value ) <= 500
 			&& preg_match( '/^(repeating-)?(linear|radial|conic)-gradient\([a-z0-9#%.,()\s\/_-]+\)$/i', $value )
-			&& ! preg_match( '/url|expression|image|attr/i', $value ) ) {
+			&& ! preg_match( '/url|expression|image|attr/i', $value )
+			&& self::isBalanced( $value ) ) {
 			return $value;
 		}
 		return null;
+	}
+
+	// Every bracket is closed, and none before it is opened.
+	private static function isBalanced( $value ) {
+		$open = 0;
+		foreach ( str_split( $value ) as $char ) {
+			$open += '(' === $char ? 1 : ( ')' === $char ? -1 : 0 );
+			if ( $open < 0 ) {
+				return false;
+			}
+		}
+		return 0 === $open;
 	}
 
 	public static function length( $value ) {

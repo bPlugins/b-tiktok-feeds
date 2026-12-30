@@ -101,7 +101,9 @@ export const welcomeInfo = (adminUrl) => ({
                 __('No more videos are stored than the feed asked for.', 'b-tiktok-feed'),
                 __('A feed with broken settings no longer stops the other feeds on the page.', 'b-tiktok-feed'),
                 __('The feed shows when an optimization plugin delays the scripts.', 'b-tiktok-feed'),
-                __('The TikTok connection stays when an object cache is cleared.', 'b-tiktok-feed')
+                __('The TikTok connection stays when an object cache is cleared.', 'b-tiktok-feed'),
+                __('Add TikTok Account asks before it publishes or loses unsaved changes.', 'b-tiktok-feed'),
+                __('The profile fits on phones, and the counts show on touch screens.', 'b-tiktok-feed')
             ]
         },
         {

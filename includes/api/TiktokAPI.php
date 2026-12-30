@@ -44,6 +44,7 @@ class Api {
 
 	public function __construct() {
 		add_action( 'admin_init', [ $this, 'saveAuthorization' ] );
+		add_filter( 'removable_query_args', [ $this, 'removableArgs' ] );
 		add_action( 'wp_ajax_b_tiktok_feed_videos', [ $this, 'ajaxVideos' ] );
 		add_action( 'wp_ajax_nopriv_b_tiktok_feed_videos', [ $this, 'ajaxVideos' ] );
 		add_action( 'wp_ajax_b_tiktok_feed_nonce', [ $this, 'ajaxNonce' ] );
@@ -129,9 +130,12 @@ class Api {
 	}
 
 	private function clearCache() {
+		// Load More pages have this mark in their key, so a page in an object cache is no longer read either. It is set first, so that a
+		// view that is waiting for TikTok stores nothing, and again because the deletion takes it along.
+		$mark = wp_generate_password( 12, false );
+		set_transient( self::CLEARED, $mark, HOUR_IN_SECONDS );
 		b_tiktok_feed_delete_stored_data();
-		// Load More pages have this in their key, so a page in an object cache is no longer read either.
-		set_transient( self::CLEARED, wp_generate_password( 12, false ), HOUR_IN_SECONDS );
+		set_transient( self::CLEARED, $mark, HOUR_IN_SECONDS );
 	}
 
 	// Signs the next page together with the number of videos.
@@ -204,6 +208,11 @@ class Api {
 		return isset( $stored['fresh_until'] ) && $stored['fresh_until'] > time();
 	}
 
+	// False if Remove Authorization or Clear Cache ran while TikTok was asked: that answer is not stored.
+	private function isSameMark( $mark ) {
+		return $this->readAgain( self::CLEARED ) === $mark;
+	}
+
 	// Whether this view should ask TikTok. While one view asks, the others show the older copy.
 	private function mayFetch( $name, $stored, $has_copy ) {
 		if ( ( $has_copy && $this->isNew( $stored ) ) || get_transient( self::FAILED . $name ) ) {
@@ -231,11 +240,14 @@ class Api {
 		$videos = $this->sanitizeVideos( [ 'data' => $stored ], $count );
 
 		if ( $this->mayFetch( 'videos_' . $count, $stored, (bool) $videos ) ) {
-			$new = $this->fetchVideos( $count );
+			$mark = get_transient( self::CLEARED );
+			$new  = $this->fetchVideos( $count );
 			delete_transient( self::BUSY . 'videos_' . $count );
 			if ( $new ) {
 				$videos = $new;
-				set_transient( self::VIDEOS . $count, $new + [ 'fresh_until' => time() + self::VIDEOS_NEW ], self::VIDEOS_KEEP );
+				if ( $this->isSameMark( $mark ) ) {
+					set_transient( self::VIDEOS . $count, $new + [ 'fresh_until' => time() + self::VIDEOS_NEW ], self::VIDEOS_KEEP );
+				}
 			} else {
 				$this->setFailed( 'videos_' . $count, (bool) $videos );
 			}
@@ -246,7 +258,8 @@ class Api {
 
 	// One Load More page. Without an answer the result is empty; a page without videos has has_more set to false.
 	private function getPage( $count, $cursor ) {
-		$name = md5( $count . '|' . $cursor . '|' . get_transient( self::CLEARED ) );
+		$mark = get_transient( self::CLEARED );
+		$name = md5( $count . '|' . $cursor . '|' . $mark );
 		$page = $this->sanitizeVideos( [ 'data' => get_transient( self::PAGE . $name ) ], $count );
 
 		if ( ! $page && ! get_transient( self::FAILED . $name ) ) {
@@ -256,7 +269,9 @@ class Api {
 				if ( isset( $page['cursor'] ) && (string) $page['cursor'] === $cursor ) {
 					$page['has_more'] = false;
 				}
-				set_transient( self::PAGE . $name, $page, self::PAGE_KEEP );
+				if ( $this->isSameMark( $mark ) ) {
+					set_transient( self::PAGE . $name, $page, self::PAGE_KEEP );
+				}
 			} else {
 				$this->setFailed( $name, false );
 			}
@@ -278,11 +293,14 @@ class Api {
 		$user_info = $this->sanitizeUserInfo( [ 'data' => $stored ] );
 
 		if ( $this->mayFetch( 'user', $stored, (bool) $user_info ) ) {
-			$new = $this->sanitizeUserInfo( $this->fetch( self::USER_INFO_ENDPOINT . self::USER_INFO_FIELDS ) );
+			$mark = get_transient( self::CLEARED );
+			$new  = $this->sanitizeUserInfo( $this->fetch( self::USER_INFO_ENDPOINT . self::USER_INFO_FIELDS ) );
 			delete_transient( self::BUSY . 'user' );
 			if ( $new ) {
 				$user_info = $new;
-				set_transient( self::USER_INFO, $new + [ 'fresh_until' => time() + self::USER_NEW ], self::USER_KEEP );
+				if ( $this->isSameMark( $mark ) ) {
+					set_transient( self::USER_INFO, $new + [ 'fresh_until' => time() + self::USER_NEW ], self::USER_KEEP );
+				}
 			} else {
 				$this->setFailed( 'user', (bool) $user_info );
 			}
@@ -487,10 +505,15 @@ class Api {
 
 	// After "Add TikTok Account", TikTok and bPlugins' TikTok app send the administrator back to the editor with the tokens.
 	public function saveAuthorization() {
-		if ( ! isset( $_GET['nonce'], $_GET['data'] ) || ! current_user_can( 'manage_options' ) ) {
+		if ( ! isset( $_GET['nonce'] ) || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['nonce'] ) ), 'b_tiktok_feed_auth' ) ) {
+			$this->connectFailed();
+			return;
+		}
+		if ( ! isset( $_GET['data'] ) ) {
+			$this->connectFailed( true );
 			return;
 		}
 
@@ -502,6 +525,7 @@ class Api {
 
 		$auth = $this->sanitizeAuth( $data );
 		if ( empty( $auth['access_token'] ) || empty( $auth['refresh_token'] ) ) {
+			$this->connectFailed( true );
 			return;
 		}
 
@@ -513,5 +537,25 @@ class Api {
 		// Take the tokens out of the address bar and the browser history.
 		wp_safe_redirect( remove_query_arg( [ 'data', 'nonce', 'state' ] ) );
 		exit;
+	}
+
+	// Goes back to the clean address, where the editor shows a message. Without a valid nonce, only for an address with the 15 characters that "Add TikTok Account" sends as state.
+	private function connectFailed( $is_own = false ) {
+		if ( ! $is_own && ! preg_match( '/^[A-Za-z0-9]{15}$/D', $this->getParam( 'state' ) ) ) {
+			return;
+		}
+		$address = remove_query_arg( [ 'data', 'nonce', 'state', 'error', 'error_description', 'error_type' ] );
+		wp_safe_redirect( add_query_arg( 'b_tiktok_feed_connect', 'failed', $address ) );
+		exit;
+	}
+
+	public function isConnectFailed() {
+		return current_user_can( 'manage_options' ) && 'failed' === $this->getParam( 'b_tiktok_feed_connect' );
+	}
+
+	// WordPress takes this out of the address bar, so a reload does not show the message again.
+	public function removableArgs( $args ) {
+		$args[] = 'b_tiktok_feed_connect';
+		return $args;
 	}
 }
