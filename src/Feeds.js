@@ -37,6 +37,7 @@ const Feeds = (props) => {
 	const [failed, setFailed] = useState(false);
 	const [lightbox, setLightbox] = useState(null);
 	const lastRequest = useRef(0);
+	const isLoaded = useRef(false);
 	const gridRef = useRef(null);
 	const focusFrom = useRef(null);
 
@@ -85,9 +86,17 @@ const Feeds = (props) => {
 	};
 
 	useEffect(() => {
-		if (isAuthorized) {
-			fetchData(false, true);
+		if (!isAuthorized) {
+			return undefined;
 		}
+		if (!isLoaded.current) {
+			isLoaded.current = true;
+			fetchData(false, true);
+			return undefined;
+		}
+		// Only in the editor: "Videos Per Page" is a slider, so wait for its last step.
+		const timer = setTimeout(() => fetchData(false, true), 500);
+		return () => clearTimeout(timer);
 	}, [refreshKey, videosLists, isAuthorized]);
 
 	// The keyboard focus moves from Load More to the first new video.

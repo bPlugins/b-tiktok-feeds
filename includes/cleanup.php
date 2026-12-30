@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Deletes the stored videos, profile and failure marks, but not the tokens. Used by Clear Cache, Remove Authorization and uninstall.php.
-function b_tiktok_feed_delete_stored_data() {
+return static function () {
 	global $wpdb;
 
 	for ( $count = 1; $count <= 20; $count++ ) {
@@ -28,4 +28,4 @@ function b_tiktok_feed_delete_stored_data() {
 			delete_transient( substr( $name, strlen( '_transient_' ) ) );
 		}
 	}
-}
+};

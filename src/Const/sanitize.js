@@ -1,17 +1,31 @@
 // The same checks as includes/attributes.php: values that go into the <style> element must match their type.
-const numbers = '(?:[0-9.%\\s,\\/+-]|deg|grad|rad|turn|none)+';
-const plain = `#[0-9a-f]{3,8}|[a-z]{3,20}|(?:rgba?|hsla?|hwb|(?:ok)?lab|(?:ok)?lch)\\(${numbers}\\)`;
-const single = `(?:${plain}|var\\(\\s*--[a-z0-9_-]+\\s*(?:,\\s*(?:${plain})\\s*)?\\))`;
-const part = `${single}(?:\\s+[0-9.]+%)?\\s*`;
-const mix = `color-mix\\(\\s*in\\s+[a-z0-9-]{3,20}(?:\\s+(?:shorter|longer|increasing|decreasing)\\s+hue)?\\s*,\\s*${part},\\s*${part}\\)`;
-const colorPattern = new RegExp(`^(?:${single}|${mix})$`, 'i');
-const isColor = value => 'string' === typeof value && ('' === value.trim() || (value.trim().length <= 200 && colorPattern.test(value.trim())));
-// A CSS gradient made only of colours, angles and stops: no url(), quotes, semicolons or braces.
-const isBalanced = (value) => {
-	let open = 0;
-	return [...value].every(char => (open += { '(': 1, ')': -1 }[char] || 0) >= 0) && 0 === open;
+const colorFunctions = 'rgba?|hsla?|hwb|(?:ok)?lab|(?:ok)?lch|color|color-mix|light-dark|var';
+const gradientFunctions = '(?:repeating-)?(?:linear|radial|conic)-gradient';
+const call = new RegExp(`(^|[^a-z0-9_-])(?:${colorFunctions}|${gradientFunctions}|calc|clamp|min|max)?\\([^()]+\\)`, 'gi');
+const isColorCall = new RegExp(`^(?:${colorFunctions})\\(`, 'i');
+const isGradientCall = new RegExp(`^${gradientFunctions}\\(`, 'i');
+// Replaces every call of an allowed function, from the inside out, by a ~. A bracket that is left over means: another function, or not closed.
+const reduce = (value, max) => {
+	if (value.length > max || !/^[a-z0-9_#%.,/+*()\s-]+$/i.test(value) || /\/\*|\*\//.test(value)) {
+		return '';
+	}
+	let before;
+	do {
+		before = value;
+		value = value.replace(call, '$1~');
+	} while (value !== before);
+	return value;
 };
-const isGradient = value => 'string' === typeof value && value.length <= 500 && /^(repeating-)?(linear|radial|conic)-gradient\([a-z0-9#%.,()\s/_-]+\)$/i.test(value.trim()) && !/url|expression|image|attr/i.test(value) && isBalanced(value);
+const isColor = value => {
+	const text = 'string' === typeof value ? value.trim() : null;
+	return null !== text && ('' === text || /^(?:#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(text) || (isColorCall.test(text) && '~' === reduce(text, 300)));
+};
+// A CSS gradient made only of colours, angles and stops: no url(), quotes, semicolons or braces. Themes may add a position, a size or "fixed".
+const isGradient = value => {
+	const text = 'string' === typeof value ? value.trim() : '';
+	// The first one is a gradient preset of the theme.
+	return (text.length <= 200 && /^var\(\s*--[a-z0-9_-]+\s*\)$/i.test(text)) || (isGradientCall.test(text) && /^~[a-z0-9%.\s/-]*(?:,\s*~[a-z0-9%.\s/-]*)*$/i.test(reduce(text, 500)));
+};
 const isLength = value => /^-?\d*\.?\d+(px|%|em|rem|vw|vh)?$/.test(String(value ?? '').trim());
 
 export const color = (value, fallback = '') => (isColor(value) ? value.trim() : fallback);

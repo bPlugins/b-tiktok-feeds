@@ -10,50 +10,49 @@ class B_TikTok_Feed_Attributes {
 	const COLOR_SETS    = [ 'sharebtnColors', 'sharebtnHoverColors', 'layoutColors', 'loadMoreBtnColors', 'loadMoreBtnHoverColors' ];
 	const BOXES         = [ 'profilePadding', 'btnPadding', 'viewLoadBtnPadding' ];
 	const LENGTHS       = [ 'columnGap', 'rowGap' ];
-	const TOGGLES       = [ 'isProfile', 'isProfileImg', 'isDisplayName', 'isShareBtn', 'isFollowing', 'isFollowers', 'isTotalLike', 'isBio', 'authorized' ];
+	const TOGGLES       = [ 'isProfile', 'isProfileImg', 'isDisplayName', 'isShareBtn', 'isFollowing', 'isFollowers', 'isTotalLike', 'isBio' ];
 	const DEVICES       = [ 'desktop', 'tablet', 'mobile' ];
 	const ALIGNMENTS    = [ 'flex-start', 'center', 'flex-end' ];
 	const BLOCK_ALIGNS  = [ '', 'wide', 'full' ];
+	const COLOR_FUNCTIONS    = 'rgba?|hsla?|hwb|(?:ok)?lab|(?:ok)?lch|color|color-mix|light-dark|var';
+	const GRADIENT_FUNCTIONS = '(?:repeating-)?(?:linear|radial|conic)-gradient';
 
+	// Replaces every call of an allowed function, from the inside out, by a ~. A bracket that is left over means: another function, or not closed.
+	private static function reduce( $value, $max ) {
+		if ( strlen( $value ) > $max || ! preg_match( '~^[a-z0-9_#%.,/+*()\s-]+$~iD', $value ) || preg_match( '~/\*|\*/~', $value ) ) {
+			return '';
+		}
+		$call = '/(?<![a-z0-9_-])(?:' . self::COLOR_FUNCTIONS . '|' . self::GRADIENT_FUNCTIONS . '|calc|clamp|min|max)?\([^()]+\)/i';
+		do {
+			$value = preg_replace( $call, '~', $value, -1, $count );
+		} while ( $count );
+		return $value;
+	}
+
+	// A colour, also what a theme's palette may hold: var(), color-mix(), light-dark() and the newer colour functions.
 	public static function color( $value ) {
 		$value = is_string( $value ) ? trim( $value ) : '';
 
-		// Also what a theme's palette may hold: var(), color-mix() and the newer colour functions, with plain values only.
-		$numbers = '(?:[0-9.%\s,\/+-]|deg|grad|rad|turn|none)+';
-		$plain   = '#[0-9a-f]{3,8}|[a-z]{3,20}|(?:rgba?|hsla?|hwb|(?:ok)?lab|(?:ok)?lch)\(' . $numbers . '\)';
-		$single  = '(?:' . $plain . '|var\(\s*--[a-z0-9_-]+\s*(?:,\s*(?:' . $plain . ')\s*)?\))';
-		$part    = $single . '(?:\s+[0-9.]+%)?\s*';
-		$mix     = 'color-mix\(\s*in\s+[a-z0-9-]{3,20}(?:\s+(?:shorter|longer|increasing|decreasing)\s+hue)?\s*,\s*' . $part . ',\s*' . $part . '\)';
-
-		if ( '' === $value || ( strlen( $value ) <= 200 && preg_match( '/^(?:' . $single . '|' . $mix . ')$/iD', $value ) ) ) {
+		if ( '' === $value
+			|| preg_match( '/^(?:#[0-9a-f]{3,8}|[a-z]{3,20})$/iD', $value )
+			|| ( preg_match( '/^(?:' . self::COLOR_FUNCTIONS . ')\(/i', $value ) && '~' === self::reduce( $value, 300 ) ) ) {
 			return $value;
 		}
 		return null;
 	}
 
-	// A CSS gradient made only of colours, angles and stops: no url(), quotes, semicolons or braces.
+	// A CSS gradient made only of colours, angles and stops: no url(), quotes, semicolons or braces. Themes may add a position, a size or "fixed".
 	public static function gradient( $value ) {
 		$value = is_string( $value ) ? trim( $value ) : '';
 
-		if ( strlen( $value ) <= 500
-			&& preg_match( '/^(repeating-)?(linear|radial|conic)-gradient\([a-z0-9#%.,()\s\/_-]+\)$/i', $value )
-			&& ! preg_match( '/url|expression|image|attr/i', $value )
-			&& self::isBalanced( $value ) ) {
+		// A gradient preset of the theme.
+		if ( strlen( $value ) <= 200 && preg_match( '/^var\(\s*--[a-z0-9_-]+\s*\)$/iD', $value ) ) {
+			return $value;
+		}
+		if ( preg_match( '/^' . self::GRADIENT_FUNCTIONS . '\(/i', $value ) && preg_match( '~^\~[a-z0-9%.\s/-]*(?:,\s*\~[a-z0-9%.\s/-]*)*$~iD', self::reduce( $value, 500 ) ) ) {
 			return $value;
 		}
 		return null;
-	}
-
-	// Every bracket is closed, and none before it is opened.
-	private static function isBalanced( $value ) {
-		$open = 0;
-		foreach ( str_split( $value ) as $char ) {
-			$open += '(' === $char ? 1 : ( ')' === $char ? -1 : 0 );
-			if ( $open < 0 ) {
-				return false;
-			}
-		}
-		return 0 === $open;
 	}
 
 	public static function length( $value ) {
@@ -73,8 +72,6 @@ class B_TikTok_Feed_Attributes {
 		}
 
 		$clean = [];
-
-		$clean['cId'] = isset( $attributes['cId'] ) ? substr( preg_replace( '/[^A-Za-z0-9-]/', '', (string) $attributes['cId'] ), 0, 36 ) : '';
 
 		$align          = isset( $attributes['align'] ) ? $attributes['align'] : '';
 		$clean['align'] = in_array( $align, self::BLOCK_ALIGNS, true ) ? $align : '';

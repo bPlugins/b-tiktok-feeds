@@ -118,6 +118,11 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 * Fix: The profile shows only when there is one, and a feed that could not be loaded says so.
 * Fix: The like, comment and view counts show on touch screens and with the keyboard.
 * Fix: The gallery background can be removed, and up to 12 columns can be chosen.
+* Fix: Data that an older version stored is cleaned once after the update.
+* Fix: Deleting a second copy of the plugin no longer ends in an error, and the data stays while another copy is installed.
+* Fix: More theme colors and gradients show, such as light-dark(), nested var() and gradient presets. Blocks that already have such a color saved will look different.
+* Fix: The Videos Per Page slider asks for the videos once, after the last step.
+* Fix: On phones the picture and the name of the profile stay side by side, and the lightbox arrows are right in right-to-left languages.
 * Update: The block preview in the inserter is a drawing and asks TikTok for nothing. Pages without the block no longer read the connection.
 * Update: The block settings and the dashboard use version 3.2.1 of the shared bPlugins library.
 
@@ -130,7 +135,7 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 * Fix: After all videos of an account are deleted, the feed no longer shows them.
 * Fix: The block's settings open on the widgets screen.
 * Fix: Load More works after the window is resized, and shows a message when the videos could not be loaded.
-* Fix: Load More pages keep the number of videos the list began with, and a visitor can no longer stop Load More for others.
+* Fix: Load More pages keep the number of videos the list began with, and asking for the last page no longer stops Load More for others.
 * Fix: Colors of a theme, such as var() and color-mix(), and the gallery's text color now show on the page. Blocks that already have such a color saved will look different.
 * Fix: The styles of the block settings no longer reach the settings of other blocks.
 * Update: The texts of the dashboard can be translated.

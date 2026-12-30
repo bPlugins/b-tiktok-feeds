@@ -3,6 +3,9 @@ import { gutenbergTabIcon } from './icons';
 
 const slug = 'b-tiktok-feed';
 
+// The Welcome page (bpl-tools) prints these texts as HTML. A translation may only bring <strong>; everything else is shown as text.
+export const onlyStrong = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/&lt;(\/?)strong&gt;/g, '<$1strong>');
+
 export const dashboardInfo = (info) => {
     const { version, adminUrl } = info;
 
@@ -72,18 +75,18 @@ export const welcomeInfo = (adminUrl) => ({
                     {
                         num: 1,
                         title: __('Add the block', 'b-tiktok-feed'),
-                        body: __('Open the block editor on any post or page. Click the <strong>+</strong> icon and search for <strong>B TikTok Feed</strong>.', 'b-tiktok-feed'),
+                        body: onlyStrong(__('Open the block editor on any post or page. Click the <strong>+</strong> icon and search for <strong>B TikTok Feed</strong>.', 'b-tiktok-feed')),
                         link: { url: `${adminUrl}post-new.php`, label: __('Open Editor', 'b-tiktok-feed') }
                     },
                     {
                         num: 2,
                         title: __('Connect your TikTok account', 'b-tiktok-feed'),
-                        body: __('In the block settings, click <strong>Add TikTok Account</strong>, log in to TikTok and allow access. You come back to the editor when it is done.', 'b-tiktok-feed')
+                        body: onlyStrong(__('In the block settings, click <strong>Add TikTok Account</strong>, log in to TikTok and allow access. You come back to the editor when it is done.', 'b-tiktok-feed'))
                     },
                     {
                         num: 3,
                         title: __('Publish', 'b-tiktok-feed'),
-                        body: __('Choose what to show, the columns and the colors, then click Publish.', 'b-tiktok-feed')
+                        body: onlyStrong(__('Choose what to show, the columns and the colors, then click Publish.', 'b-tiktok-feed'))
                     }
                 ]
             }
@@ -97,52 +100,52 @@ export const welcomeInfo = (adminUrl) => ({
             version: '1.2.0 – 30 December, 2026',
             type: 'fix',
             list: [
-                __('Requests that carry the TikTok tokens no longer follow a redirect to another address.', 'b-tiktok-feed'),
-                __('No more videos are stored than the feed asked for.', 'b-tiktok-feed'),
-                __('A feed with broken settings no longer stops the other feeds on the page.', 'b-tiktok-feed'),
-                __('The feed shows when an optimization plugin delays the scripts.', 'b-tiktok-feed'),
-                __('The TikTok connection stays when an object cache is cleared.', 'b-tiktok-feed'),
-                __('Add TikTok Account asks before it publishes or loses unsaved changes.', 'b-tiktok-feed'),
-                __('The profile fits on phones, and the counts show on touch screens.', 'b-tiktok-feed')
+                onlyStrong(__('Requests that carry the TikTok tokens no longer follow a redirect to another address.', 'b-tiktok-feed')),
+                onlyStrong(__('No more videos are stored than the feed asked for.', 'b-tiktok-feed')),
+                onlyStrong(__('A feed with broken settings no longer stops the other feeds on the page.', 'b-tiktok-feed')),
+                onlyStrong(__('The feed shows when an optimization plugin delays the scripts.', 'b-tiktok-feed')),
+                onlyStrong(__('The TikTok connection stays when an object cache is cleared.', 'b-tiktok-feed')),
+                onlyStrong(__('Add TikTok Account asks before it publishes or loses unsaved changes.', 'b-tiktok-feed')),
+                onlyStrong(__('The profile fits on phones, and the counts show on touch screens.', 'b-tiktok-feed'))
             ]
         },
         {
             version: '1.1.3 – 30 December, 2026',
             type: 'fix',
             list: [
-                __('If TikTok does not answer, the feed keeps showing the last videos and the last profile.', 'b-tiktok-feed'),
-                __('Theme colors and the color of the gallery work.', 'b-tiktok-feed'),
-                __('Load More shows a message when the videos could not be loaded.', 'b-tiktok-feed'),
-                __('A feed on a page kept by a page cache for a long time still loads.', 'b-tiktok-feed'),
-                __('The block settings no longer change the look of other blocks\' settings.', 'b-tiktok-feed')
+                onlyStrong(__('If TikTok does not answer, the feed keeps showing the last videos and the last profile.', 'b-tiktok-feed')),
+                onlyStrong(__('Theme colors and the color of the gallery work.', 'b-tiktok-feed')),
+                onlyStrong(__('Load More shows a message when the videos could not be loaded.', 'b-tiktok-feed')),
+                onlyStrong(__('A feed on a page kept by a page cache for a long time still loads.', 'b-tiktok-feed')),
+                onlyStrong(__('The block settings no longer change the look of other blocks\' settings.', 'b-tiktok-feed'))
             ]
         },
         {
             version: '1.1.2 – 29 December, 2026',
             type: 'fix',
             list: [
-                __('If TikTok does not answer, the plugin waits ten minutes before asking again.', 'b-tiktok-feed'),
-                __('Load More pages are kept for 15 minutes.', 'b-tiktok-feed'),
-                __('Saved colors are checked before the block settings show them.', 'b-tiktok-feed'),
-                __('The block\'s class names have a prefix, so they no longer clash with a theme.', 'b-tiktok-feed')
+                onlyStrong(__('If TikTok does not answer, the plugin waits ten minutes before asking again.', 'b-tiktok-feed')),
+                onlyStrong(__('Load More pages are kept for 15 minutes.', 'b-tiktok-feed')),
+                onlyStrong(__('Saved colors are checked before the block settings show them.', 'b-tiktok-feed')),
+                onlyStrong(__('The block\'s class names have a prefix, so they no longer clash with a theme.', 'b-tiktok-feed'))
             ]
         },
         {
             version: '1.1.1 – 29 December, 2026',
             type: 'fix',
             list: [
-                __('The profile, video and account data received from TikTok is sanitized before it is stored.', 'b-tiktok-feed'),
-                __('Only the TikTok data that the block shows is requested.', 'b-tiktok-feed'),
-                __('The block settings no longer close the panels of other blocks and plugins.', 'b-tiktok-feed')
+                onlyStrong(__('The profile, video and account data received from TikTok is sanitized before it is stored.', 'b-tiktok-feed')),
+                onlyStrong(__('Only the TikTok data that the block shows is requested.', 'b-tiktok-feed')),
+                onlyStrong(__('The block settings no longer close the panels of other blocks and plugins.', 'b-tiktok-feed'))
             ]
         },
         {
             version: '1.1.0 – 13 December, 2026',
             type: 'update',
             list: [
-                __('Removed the usage-data opt-in and the options that only Pro offers.', 'b-tiktok-feed'),
-                __('TikTok is contacted only for a feed on the page, never just because the plugin is active.', 'b-tiktok-feed'),
-                __('Security and code-quality improvements.', 'b-tiktok-feed')
+                onlyStrong(__('Removed the usage-data opt-in and the options that only Pro offers.', 'b-tiktok-feed')),
+                onlyStrong(__('TikTok is contacted only for a feed on the page, never just because the plugin is active.', 'b-tiktok-feed')),
+                onlyStrong(__('Security and code-quality improvements.', 'b-tiktok-feed'))
             ]
         },
         {

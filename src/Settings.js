@@ -44,7 +44,8 @@ const Settings = ({ attributes, setAttributes, connected, onRefresh }) => {
 		// Connecting leaves this screen. Say what happens to work that is not saved yet, and let the user stop.
 		const editor = wp.data.select('core/editor');
 		const hasPost = !!editor?.getCurrentPostId?.();
-		const isLive = ['publish', 'private', 'future'].includes(editor?.getCurrentPostAttribute?.('status'));
+		// Also when Published or Private was only chosen in the sidebar: saving publishes the post then.
+		const isLive = [editor?.getCurrentPostAttribute?.('status'), editor?.getEditedPostAttribute?.('status')].some(status => ['publish', 'private', 'future'].includes(status));
 		if (!hasPost && !window.confirm(__('Unsaved changes on this screen will be lost. Save them first. Go to TikTok now?', 'b-tiktok-feed'))) {
 			return;
 		}
@@ -147,7 +148,7 @@ const Settings = ({ attributes, setAttributes, connected, onRefresh }) => {
 					<BoxControl label={__('Padding', 'b-tiktok-feed')} values={profilePadding} onChange={val => setAttributes({ profilePadding: val })} resetValues={{ top: 0, right: 0, bottom: 0, left: 0 }} units={[pxUnit(3), emUnit(2)]} />
 				</PanelBody>}
 
-				{isProfile && isShareBtn && <PanelBody className='bPlPanelBody btiktokSharePanel' title={__('Share Button', 'b-tiktok-feed')} initialOpen={false}>
+				{isProfile && isShareBtn && <PanelBody className='bPlPanelBody' title={__('Share Button', 'b-tiktok-feed')} initialOpen={false}>
 					<BoxControl label={__('Padding', 'b-tiktok-feed')} values={btnPadding} onChange={val => setAttributes({ btnPadding: val })} units={[pxUnit(3), emUnit(2)]} resetValues={{ top: 0, right: 0, bottom: 0, left: 0 }} />
 
 					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={pickerColors(sharebtnColors)} onChange={val => setAttributes({ sharebtnColors: val })} defaults={{ color: '#fff', bg: '#ff3b5c' }} />
@@ -155,7 +156,7 @@ const Settings = ({ attributes, setAttributes, connected, onRefresh }) => {
 					<ColorsControl label={__('Hover Colors', 'b-tiktok-feed')} value={pickerColors(sharebtnHoverColors)} onChange={val => setAttributes({ sharebtnHoverColors: val })} defaults={{ color: '#fff', bg: '#000' }} />
 				</PanelBody>}
 
-				<PanelBody className='bPlPanelBody btiktokSharePanel' title={__('Gallery', 'b-tiktok-feed')} initialOpen={false}>
+				<PanelBody className='bPlPanelBody' title={__('Gallery', 'b-tiktok-feed')} initialOpen={false}>
 					<ColorsControl label={__('Colors', 'b-tiktok-feed')} value={pickerColors(layoutColors)} onChange={val => setAttributes({ layoutColors: val })} defaults={{ color: '#fff' }} />
 
 						{(layoutColors?.bg || 'gradient' === layoutColors?.bgType) && <Button variant='secondary' className='bPlMT10' onClick={() => setAttributes({ layoutColors: { color: layoutColors.color, bg: '' } })}>{__('Remove background', 'b-tiktok-feed')}</Button>}

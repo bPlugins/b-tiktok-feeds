@@ -29,6 +29,12 @@ class Api {
 	// A copy of the tokens as an option: an object cache can lose a transient at any time.
 	const AUTH_OPTION = 'b_tiktok_feed_auth';
 
+	// The version that last cleaned the stored data.
+	const RECORDS = 'b_tiktok_feed_records';
+
+	// Some object caches drop a value at once when it is to last longer than this.
+	const CACHE_MAX = 30 * DAY_IN_SECONDS;
+
 	const MAX_COUNT = 20;
 
 	// How long an answer is new, and how long it is kept to show while TikTok does not answer.
@@ -43,6 +49,7 @@ class Api {
 	const WAIT_SHORT = MINUTE_IN_SECONDS;
 
 	public function __construct() {
+		add_action( 'admin_init', [ $this, 'cleanOldRecords' ], 5 );
 		add_action( 'admin_init', [ $this, 'saveAuthorization' ] );
 		add_filter( 'removable_query_args', [ $this, 'removableArgs' ] );
 		add_action( 'wp_ajax_b_tiktok_feed_videos', [ $this, 'ajaxVideos' ] );
@@ -120,6 +127,8 @@ class Api {
 		}
 
 		if ( 'unauthorized' === $this->getParam( 'action_type' ) ) {
+			// The option first, and once more at the end: a view that runs now may store one from the other.
+			delete_option( self::AUTH_OPTION );
 			delete_transient( self::AUTH_DATA );
 			delete_transient( self::ACCESS_TOKEN );
 			delete_option( self::AUTH_OPTION );
@@ -134,7 +143,8 @@ class Api {
 		// view that is waiting for TikTok stores nothing, and again because the deletion takes it along.
 		$mark = wp_generate_password( 12, false );
 		set_transient( self::CLEARED, $mark, HOUR_IN_SECONDS );
-		b_tiktok_feed_delete_stored_data();
+		$delete_stored_data = require B_TIKTOK_FEED_PATH . 'includes/cleanup.php';
+		$delete_stored_data();
 		set_transient( self::CLEARED, $mark, HOUR_IN_SECONDS );
 	}
 
@@ -203,9 +213,19 @@ class Api {
 		return $this->sanitizeVideos( $answer, $count );
 	}
 
+	private $mark = null;
+
 	// The stored answer is still new. A version before 1.1.3 stored no time: its answers are only shown while TikTok does not answer.
 	private function isNew( $stored ) {
 		return isset( $stored['fresh_until'] ) && $stored['fresh_until'] > time();
+	}
+
+	// The mark of the last Clear Cache or Remove Authorization, as it was when this request started.
+	private function mark() {
+		if ( null === $this->mark ) {
+			$this->mark = get_transient( self::CLEARED );
+		}
+		return $this->mark;
 	}
 
 	// False if Remove Authorization or Clear Cache ran while TikTok was asked: that answer is not stored.
@@ -240,7 +260,7 @@ class Api {
 		$videos = $this->sanitizeVideos( [ 'data' => $stored ], $count );
 
 		if ( $this->mayFetch( 'videos_' . $count, $stored, (bool) $videos ) ) {
-			$mark = get_transient( self::CLEARED );
+			$mark = $this->mark();
 			$new  = $this->fetchVideos( $count );
 			delete_transient( self::BUSY . 'videos_' . $count );
 			if ( $new ) {
@@ -258,7 +278,7 @@ class Api {
 
 	// One Load More page. Without an answer the result is empty; a page without videos has has_more set to false.
 	private function getPage( $count, $cursor ) {
-		$mark = get_transient( self::CLEARED );
+		$mark = $this->mark();
 		$name = md5( $count . '|' . $cursor . '|' . $mark );
 		$page = $this->sanitizeVideos( [ 'data' => get_transient( self::PAGE . $name ) ], $count );
 
@@ -293,7 +313,7 @@ class Api {
 		$user_info = $this->sanitizeUserInfo( [ 'data' => $stored ] );
 
 		if ( $this->mayFetch( 'user', $stored, (bool) $user_info ) ) {
-			$mark = get_transient( self::CLEARED );
+			$mark = $this->mark();
 			$new  = $this->sanitizeUserInfo( $this->fetch( self::USER_INFO_ENDPOINT . self::USER_INFO_FIELDS ) );
 			delete_transient( self::BUSY . 'user' );
 			if ( $new ) {
@@ -357,7 +377,7 @@ class Api {
 		return $user ? [ 'user' => $user ] : [];
 	}
 
-	// The connected account's tokens, sanitized in the same way.
+	// The connected account's tokens, sanitized in the same way. My Social Feeds needs open_id when it takes over the account.
 	private function sanitizeAuth( $data ) {
 		return $this->sanitizeFields( $data, [
 			'access_token'  => 'token',
@@ -366,10 +386,15 @@ class Api {
 		] );
 	}
 
+	// JSON text. sanitize_text_field() would cut it at a < and drop %41 and the like, so both are written as JSON escapes first: the values stay as they came.
+	public function sanitizeJson( $json ) {
+		return sanitize_text_field( str_replace( [ '<', '%' ], [ '\u003c', '\u0025' ], (string) $json ) );
+	}
+
 	// How long the refresh token lasts: what TikTok says, up to a year.
 	private function expiry( $data ) {
-		$seconds = isset( $data['refresh_expires_in'] ) && is_scalar( $data['refresh_expires_in'] ) ? absint( $data['refresh_expires_in'] ) : 0;
-		return $seconds ? min( $seconds, YEAR_IN_SECONDS ) : YEAR_IN_SECONDS;
+		$seconds = isset( $data['refresh_expires_in'] ) && is_numeric( $data['refresh_expires_in'] ) ? (int) $data['refresh_expires_in'] : 0;
+		return $seconds > 0 ? min( $seconds, YEAR_IN_SECONDS ) : YEAR_IN_SECONDS;
 	}
 
 	// Keeps only the listed fields. A value that is not a scalar is dropped.
@@ -393,10 +418,10 @@ class Api {
 					$clean[ $key ] = rest_sanitize_boolean( $value );
 					break;
 				case 'url':
-					$clean[ $key ] = esc_url_raw( (string) $value, [ 'https' ] );
+					$clean[ $key ] = preg_match( '~^https://.{1,2040}$~iD', (string) $value ) ? esc_url_raw( (string) $value, [ 'https' ] ) : '';
 					break;
 				case 'digits':
-					$clean[ $key ] = preg_replace( '/\D/', '', (string) $value );
+					$clean[ $key ] = substr( preg_replace( '/\D/', '', (string) $value ), 0, 30 );
 					break;
 				case 'token':
 					$clean[ $key ] = preg_match( '/^[A-Za-z0-9._~+\/=!*-]{10,2048}$/D', (string) $value ) ? (string) $value : '';
@@ -414,38 +439,162 @@ class Api {
 
 	// Reads a transient that another request may have changed since this one started.
 	private function readAgain( $name ) {
-		if ( ! wp_using_ext_object_cache() ) {
-			wp_cache_delete( '_transient_' . $name, 'options' );
-			wp_cache_delete( '_transient_timeout_' . $name, 'options' );
-			wp_cache_delete( 'notoptions', 'options' );
+		if ( wp_using_ext_object_cache() ) {
+			return wp_cache_get( $name, 'transient', true );
 		}
+		$this->forget( '_transient_' . $name );
+		$this->forget( '_transient_timeout_' . $name );
 		return get_transient( $name );
 	}
 
+	// The next get_option() asks the database again.
+	private function forget( $option ) {
+		wp_cache_delete( $option, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+	}
+
 	private function storeAuth( $auth, $seconds ) {
-		set_transient( self::AUTH_DATA, $auth, $seconds );
+		// The access token has its own record.
+		unset( $auth['access_token'] );
+		$this->setAuthTransient( $auth, $seconds );
+		$this->storeCopy( $auth, $seconds );
+	}
+
+	private function storeCopy( $auth, $seconds ) {
 		update_option( self::AUTH_OPTION, [
-			'auth'    => $auth,
-			'expires' => time() + $seconds,
+			'auth'       => $auth,
+			'expires'    => time() + $seconds,
+			// My Social Feeds had its turn before this account was connected, so it does not take this one over.
+			'after_move' => $this->hasMoved(),
 		], false );
 	}
 
-	// The connected account's tokens, sanitized. If the transient is gone before its time, it is stored again from the option.
+	private function setAuthTransient( $auth, $seconds ) {
+		set_transient( self::AUTH_DATA, $auth, wp_using_ext_object_cache() ? min( $seconds, self::CACHE_MAX ) : $seconds );
+	}
+
+	// My Social Feeds, which includes the Pro version, sets this when it first runs, also when there was no account to take over.
+	private function hasMoved() {
+		return get_option( 'ttp_tiktok_accounts_migrated' ) || get_option( 'msfbp_tiktok_accounts_migrated' );
+	}
+
+	// The connected account's tokens, sanitized. The transient counts, as Pro and older versions use it. If it is gone before its time,
+	// it is stored again from the option.
 	private function getAuth() {
 		$auth = $this->sanitizeAuth( get_transient( self::AUTH_DATA ) );
 		if ( ! empty( $auth['refresh_token'] ) ) {
 			return $auth;
 		}
 
+		$auth = $this->readCopy();
+		if ( ! $auth ) {
+			return [];
+		}
+		$this->setAuthTransient( $auth['auth'], $auth['left'] );
+		// Remove Authorization ran a moment ago.
+		$this->forget( self::AUTH_OPTION );
+		if ( ! get_option( self::AUTH_OPTION ) ) {
+			delete_transient( self::AUTH_DATA );
+			return [];
+		}
+		return $auth['auth'];
+	}
+
+	// The copy in the option, if it can still be used.
+	private function readCopy() {
 		$copy = get_option( self::AUTH_OPTION );
 		$left = isset( $copy['expires'] ) ? (int) $copy['expires'] - time() : 0;
 		$auth = isset( $copy['auth'] ) ? $this->sanitizeAuth( $copy['auth'] ) : [];
-		// The Pro version deletes the transient when it takes over the account.
-		if ( $left <= 0 || empty( $auth['refresh_token'] ) || get_option( 'ttp_tiktok_accounts_migrated' ) ) {
+		if ( $left <= 0 || empty( $auth['refresh_token'] ) ) {
 			return [];
 		}
-		set_transient( self::AUTH_DATA, $auth, $left );
-		return $auth;
+		if ( empty( $copy['after_move'] ) && $this->hasMoved() ) {
+			// My Social Feeds has this account now and renews its tokens: the ones here are no longer needed.
+			$accounts = get_option( 'ttp_tiktok_accounts' );
+			if ( ! empty( $auth['open_id'] ) && isset( $accounts[ $auth['open_id'] ] ) ) {
+				delete_option( self::AUTH_OPTION );
+			}
+			return [];
+		}
+		return [
+			'auth' => $auth,
+			'left' => $left,
+		];
+	}
+
+	// Once after each update: cleans the values that an older version stored as they came, and stores the copy of the tokens if there is
+	// none. Nothing is deleted, and every time limit stays. admin_init also runs for each request of a feed.
+	public function cleanOldRecords() {
+		global $wpdb;
+		// While another request gets a new token, its answer must not be overwritten: the next request does this.
+		if ( B_TIKTOK_FEED_VERSION === get_option( self::RECORDS ) || get_transient( self::REFRESHING ) ) {
+			return;
+		}
+
+		$this->cleanAuth();
+		foreach ( range( 1, self::MAX_COUNT ) as $count ) {
+			$stored = get_transient( self::VIDEOS . $count );
+			$this->storeClean( self::VIDEOS . $count, $stored, $this->sanitizeVideos( [ 'data' => $stored ], $count ), self::VIDEOS_KEEP );
+		}
+		$stored = get_transient( self::USER_INFO );
+		$this->storeClean( self::USER_INFO, $stored, $this->sanitizeUserInfo( [ 'data' => $stored ] ), self::USER_KEEP );
+
+		// Video lists of versions before 1.1.0. Nothing reads them, but some never expire.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- WordPress has no function that finds transients by a part of their name.
+		$names = $wpdb->get_col( $wpdb->prepare(
+			"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name NOT LIKE %s",
+			$wpdb->esc_like( '_transient_' ) . '%' . $wpdb->esc_like( '_ttp_tiktok_videos' ),
+			$wpdb->esc_like( '_transient_timeout_' ) . '%'
+		) );
+		foreach ( $names as $name ) {
+			update_option( $name, $this->sanitizeVideos( [ 'data' => get_option( $name ) ], PHP_INT_MAX ) );
+		}
+
+		update_option( self::RECORDS, B_TIKTOK_FEED_VERSION, true );
+	}
+
+	// The tokens: only what the plugin needs stays in the record, and the option gets its copy.
+	private function cleanAuth() {
+		$stored = get_transient( self::ACCESS_TOKEN );
+		if ( $stored ) {
+			$this->storeClean( self::ACCESS_TOKEN, $stored, is_scalar( $stored ) ? substr( sanitize_text_field( (string) $stored ), 0, 2048 ) : '', HOUR_IN_SECONDS );
+		}
+
+		$stored = $this->readAgain( self::AUTH_DATA );
+		if ( ! is_array( $stored ) ) {
+			return;
+		}
+		$auth = $this->sanitizeAuth( $stored );
+		unset( $auth['access_token'] );
+		$this->storeClean( self::AUTH_DATA, $stored, $auth, self::CACHE_MAX );
+
+		if ( ! empty( $auth['refresh_token'] ) && ! get_option( self::AUTH_OPTION ) ) {
+			$ends = wp_using_ext_object_cache() ? 0 : (int) get_option( '_transient_timeout_' . self::AUTH_DATA );
+			$this->storeCopy( $auth, $ends > time() ? $ends - time() : YEAR_IN_SECONDS );
+			// Remove Authorization ran a moment ago.
+			if ( ! $this->readAgain( self::AUTH_DATA ) ) {
+				delete_option( self::AUTH_OPTION );
+			}
+		}
+	}
+
+	// Replaces a stored value by its clean version, if they differ. The time limit stays, except in an object cache, which does not tell it.
+	private function storeClean( $name, $stored, $clean, $keep ) {
+		if ( ! $stored ) {
+			return;
+		}
+		// The time that this version stores along with an answer.
+		if ( is_array( $stored ) && is_array( $clean ) && isset( $stored['fresh_until'] ) ) {
+			$clean['fresh_until'] = (int) $stored['fresh_until'];
+		}
+		if ( $clean === $stored ) {
+			return;
+		}
+		if ( wp_using_ext_object_cache() ) {
+			set_transient( $name, $clean, $keep );
+		} else {
+			update_option( '_transient_' . $name, $clean );
+		}
 	}
 
 	public function isConnected() {
@@ -481,7 +630,12 @@ class Api {
 		delete_transient( self::REFRESHING );
 
 		// The account was removed or connected again in the meantime: leave that as it is.
-		$current = $this->readAgain( self::AUTH_DATA );
+		// An object cache that was cleared is no reason to lose the new tokens: then the option tells.
+		$this->forget( self::AUTH_OPTION );
+		$current = $this->sanitizeAuth( $this->readAgain( self::AUTH_DATA ) );
+		if ( empty( $current['refresh_token'] ) ) {
+			$current = $this->readCopy()['auth'] ?? [];
+		}
 		if ( empty( $current['refresh_token'] ) || $current['refresh_token'] !== $auth['refresh_token'] ) {
 			return false;
 		}
@@ -517,8 +671,8 @@ class Api {
 			return;
 		}
 
-		// JSON with the tokens. sanitizeAuth() below checks each field again.
-		$data = json_decode( sanitize_text_field( wp_unslash( $_GET['data'] ) ), true );
+		// JSON with the tokens. sanitizeAuth() below checks each field that is kept.
+		$data = json_decode( (string) filter_var( wp_unslash( $_GET['data'] ), FILTER_CALLBACK, [ 'options' => [ $this, 'sanitizeJson' ] ] ), true );
 		if ( isset( $data['data'] ) ) {
 			$data = $data['data'];
 		}
@@ -539,9 +693,12 @@ class Api {
 		exit;
 	}
 
-	// Goes back to the clean address, where the editor shows a message. Without a valid nonce, only for an address with the 15 characters that "Add TikTok Account" sends as state.
+	// Goes back to the clean address, where the editor shows a message. Without a valid nonce, only on the screens that have the block, and
+	// only with the 15 characters that "Add TikTok Account" sends as state: other plugins use these names as well.
 	private function connectFailed( $is_own = false ) {
-		if ( ! $is_own && ! preg_match( '/^[A-Za-z0-9]{15}$/D', $this->getParam( 'state' ) ) ) {
+		global $pagenow;
+		$screens = [ 'post.php', 'post-new.php', 'site-editor.php', 'widgets.php', 'customize.php' ];
+		if ( ! $is_own && ( ! in_array( $pagenow, $screens, true ) || ! preg_match( '/^[A-Za-z0-9]{15}$/D', $this->getParam( 'state' ) ) ) ) {
 			return;
 		}
 		$address = remove_query_arg( [ 'data', 'nonce', 'state', 'error', 'error_description', 'error_type' ] );

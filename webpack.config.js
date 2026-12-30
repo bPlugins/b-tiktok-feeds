@@ -61,8 +61,8 @@ class ScopeSharedCss {
 		const isOwn = selector => /\.(ttp|btiktok|wp-block-ttp)/.test(selector);
 		const isHelper = name => /^bPl(MT|MB|ML|MR|Gap)\d+$/.test(name);
 		const unused = {
-			'index.css': /^(bPlBlockIcon|bPlNowEditing|bPlInspectorInfo|CalendarDay.*|DayPickerNavigation.*|rateUs|bPlAutoTab|mini|bPlToolbar|helpTooltip|bplItemTitle|addItem|itemAction|duplicateItem|removeItem|helpItem|flex\d|bPlCustomPopover\w+|bPlColorPopover)$/,
-			'admin-dashboard.css': /^(bPlVideoModal.*|bPlDashboardDemosGallery|bPlDashboardButtons|outline|white|changelogBadge|actions)$/
+			'index.css': /^(bPlBlockIcon|bPlNowEditing|bPlInspectorInfo|CalendarDay.*|DayPickerNavigation.*|rateUs|bPlAutoTab|mini|bPlToolbar|helpTooltip|bplItemTitle|addItem|itemAction|duplicateItem|removeItem|helpItem|flex\d|bPlCustomPopover\w+|bPlColorPopover|components-(notice|checkbox|radio|datetime|form-token).*)$/,
+			'admin-dashboard.css': /^(bPlVideoModal.*|bPlDashboardDemosGallery|bPlDashboardButtons|outline|white|changelogBadge|actions|banner|primaryBtn|linkButton|variant-(danger|secondary))$/
 		};
 		const unusedKeyframes = /^(bPlVideoFadeIn|bPlVideoPop)$/;
 

@@ -44,7 +44,6 @@ if ( ! function_exists( 'btf_fs' ) ) {
 }
 
 require_once B_TIKTOK_FEED_PATH . 'includes/attributes.php';
-require_once B_TIKTOK_FEED_PATH . 'includes/cleanup.php';
 require_once B_TIKTOK_FEED_PATH . 'includes/api/TiktokAPI.php';
 require_once B_TIKTOK_FEED_PATH . 'includes/admin-menu.php';
 require_once B_TIKTOK_FEED_PATH . 'includes/plugin.php';

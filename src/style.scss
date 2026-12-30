@@ -37,7 +37,6 @@ $primaryColor: #4527a4;
 				.btiktokFeedInfoArea {
 					width: 100%;
 					height: 100%;
-					--webkit-backdrop-filter: blur(7.5px);
 					backdrop-filter: blur(5.5px);
 					position: absolute;
 					top: 0;
@@ -230,6 +229,10 @@ $primaryColor: #4527a4;
 					flex-wrap: wrap;
 					column-gap: 20px;
 
+					@media (max-width: 576px) {
+						flex-wrap: nowrap;
+					}
+
 					.btiktokProfileImg {
 						flex-shrink: 0;
 
@@ -264,6 +267,18 @@ $primaryColor: #4527a4;
 							min-width: 208px;
 							text-transform: uppercase;
 							margin-top: 10px;
+						}
+
+						// On a phone the picture and the name stay side by side, also when there is little room for the button.
+						@media (max-width: 576px) {
+							flex: 0 1 auto;
+
+							.ttpShareBtn {
+								box-sizing: border-box;
+								width: 208px;
+								min-width: 0;
+								max-width: 100%;
+							}
 						}
 					}
 				}
@@ -357,6 +372,8 @@ $primaryColor: #4527a4;
 	padding: 20px;
 	background: rgba(0, 0, 0, 0.85);
 	box-sizing: border-box;
+	// Previous is left and next is right, as the arrow keys, also in a right-to-left language.
+	direction: ltr;
 
 	.ttpLightboxContent {
 		width: 340px;

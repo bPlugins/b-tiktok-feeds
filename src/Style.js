@@ -38,6 +38,10 @@ const Style = ({ attributes, id }) => {
 			${colorsCSS(sharebtnHoverColors)}
 		}
 
+		${profile} .btiktokSocialCount ul {
+			justify-content: ${alignment(profileAlignment)};
+		}
+
 		${profile} .btiktokSocialCount ul li span {
 			color: ${color(countNumColor, '#fff')};
 		}
