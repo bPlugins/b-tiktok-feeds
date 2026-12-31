@@ -11,6 +11,7 @@ return static function () {
 		delete_transient( 'ttp_tiktok_videos_' . $count );
 		delete_transient( 'b_tiktok_feed_failed_videos_' . $count );
 	}
+	delete_transient( 'ttp_tiktok_videos' ); // Stored by version 1.0.0.
 	delete_transient( 'ttp_tiktok_user_info' );
 	delete_transient( 'ttp_tiktok_refresh_failed' );
 	delete_transient( 'b_tiktok_feed_failed_user' );

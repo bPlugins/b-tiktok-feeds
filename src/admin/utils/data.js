@@ -151,27 +151,7 @@ export const welcomeInfo = (adminUrl) => ({
         {
             version: '1.0.25 – 18 January, 2026',
             type: 'fix',
-            list: [__('The broken access control vulnerability has been fixed.', 'b-tiktok-feed')]
-        },
-        {
-            version: '1.0.24 – 20 December, 2025',
-            type: 'fix',
-            list: [__('Nonce check on admin_init.', 'b-tiktok-feed')]
-        },
-        {
-            version: '1.0.23 – 18 November, 2025',
-            type: 'fix',
-            list: [__('Solved Patchstack vulnerability issues.', 'b-tiktok-feed')]
-        },
-        {
-            version: '1.0.22 – 11 August, 2025',
-            type: 'fix',
-            list: [__('The broken access control vulnerability has been resolved.', 'b-tiktok-feed')]
-        },
-        {
-            version: '1.0.21 – 18 April, 2025',
-            type: 'update',
-            list: [__('Compatible with WordPress 6.8.', 'b-tiktok-feed')]
+            list: [onlyStrong(__('The broken access control vulnerability has been fixed.', 'b-tiktok-feed'))]
         }
     ]
 });

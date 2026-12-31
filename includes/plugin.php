@@ -35,17 +35,19 @@ class B_TikTok_Feed {
 			return;
 		}
 		$this->has_data = true;
+		// Only the block settings need the two codes: a page of the site never holds them, also not for an administrator.
+		$can_manage = is_admin() && current_user_can( 'manage_options' );
 
 		wp_localize_script( 'b-tiktok-feed-data', 'bTikTokFeedData', [
 			'version'          => B_TIKTOK_FEED_VERSION,
 			'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
 			'tiktokAuthorized' => $this->api->isConnected(),
 			'nonce'            => wp_create_nonce( 'b_tiktok_feed_fetch' ),
-			'clearNonce'       => current_user_can( 'manage_options' ) ? wp_create_nonce( 'b_tiktok_feed_clear' ) : '',
+			'clearNonce'       => $can_manage ? wp_create_nonce( 'b_tiktok_feed_clear' ) : '',
 			'connectFailed'    => $this->api->isConnectFailed(),
-			'canManage'        => current_user_can( 'manage_options' ),
+			'canManage'        => $can_manage,
 			'adminUrl'         => admin_url(),
-			'dataGet'          => current_user_can( 'manage_options' ) ? wp_create_nonce( 'b_tiktok_feed_auth' ) : '',
+			'dataGet'          => $can_manage ? wp_create_nonce( 'b_tiktok_feed_auth' ) : '',
 		] );
 	}
 }

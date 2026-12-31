@@ -229,8 +229,10 @@ $primaryColor: #4527a4;
 					flex-wrap: wrap;
 					column-gap: 20px;
 
+					// Not wider than the box, also while the picture is loading or does not load.
 					@media (max-width: 576px) {
 						flex-wrap: nowrap;
+						max-width: 100%;
 					}
 
 					.btiktokProfileImg {
@@ -314,6 +316,8 @@ $primaryColor: #4527a4;
 				}
 
 				.btiktokUserBio {
+					max-width: 100%;
+
 					p {
 						text-align: left;
 						font-weight: 400;

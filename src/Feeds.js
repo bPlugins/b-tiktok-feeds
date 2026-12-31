@@ -41,12 +41,25 @@ const Feeds = (props) => {
 	const gridRef = useRef(null);
 	const focusFrom = useRef(null);
 
-	const screenSize = window?.innerWidth;
+	// In the editor the block is in a frame: its width counts, so the Mobile preview shows its own number of videos.
+	const [frameWidth, setFrameWidth] = useState(0);
+	const screenSize = frameWidth || window?.innerWidth;
 	const device = screenSize <= 576 ? 'mobile' : (screenSize <= 768 ? 'tablet' : 'desktop');
 	const count = deviceNumbers(videosLists, defaults.videosLists.default, 20)[device];
 	const columns = deviceNumbers(attributes.columns, defaults.columns.default, 12);
 
 	const isAuthorized = isBackend ? connected : !!pageData().tiktokAuthorized;
+
+	useEffect(() => {
+		const view = isBackend && isAuthorized ? gridRef.current?.ownerDocument?.defaultView : null;
+		if (!view || view === window) {
+			return undefined;
+		}
+		const read = () => setFrameWidth(view.innerWidth);
+		read();
+		view.addEventListener('resize', read);
+		return () => view.removeEventListener('resize', read);
+	}, [isBackend, isAuthorized]);
 
 	const fetchData = (cursor, reset = false) => {
 		setLoading(true);
@@ -97,7 +110,7 @@ const Feeds = (props) => {
 		// Only in the editor: "Videos Per Page" is a slider, so wait for its last step.
 		const timer = setTimeout(() => fetchData(false, true), 500);
 		return () => clearTimeout(timer);
-	}, [refreshKey, videosLists, isAuthorized]);
+	}, [refreshKey, videosLists, isAuthorized, isBackend ? device : '']);
 
 	// The keyboard focus moves from Load More to the first new video.
 	useEffect(() => {

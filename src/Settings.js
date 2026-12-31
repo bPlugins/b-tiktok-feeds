@@ -65,6 +65,10 @@ const Settings = ({ attributes, setAttributes, connected, onRefresh }) => {
 		const pageUrl = /^\d+$/.test(String(postId ?? '')) ? `${bTikTokFeedData?.adminUrl}post.php?post=${postId}&action=edit` : here.href;
 
 		await wp.data.dispatch('core/editor')?.savePost?.();
+		if (hasPost && editor?.didPostSaveRequestFail?.()) {
+			wp.data.dispatch('core/notices')?.createErrorNotice(__('Your changes could not be saved, so TikTok was not opened. Please save them and try again.', 'b-tiktok-feed'), { type: 'snackbar' });
+			return;
+		}
 		window.location.href = `https://api.bplugins.com/tiktok-landing/?${new URLSearchParams({ state: generateString(15), redirect_url: pageUrl, nonce: bTikTokFeedData?.dataGet })}`;
 	};
 

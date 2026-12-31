@@ -18,6 +18,7 @@ class Api {
 	const ACCESS_TOKEN = 'ttp_tiktok_access_token';
 	const USER_INFO    = 'ttp_tiktok_user_info';
 	const VIDEOS       = 'ttp_tiktok_videos_';
+	const FIRST_VIDEOS = 'ttp_tiktok_videos';
 	const REFRESH_FAIL = 'ttp_tiktok_refresh_failed';
 	const FAILED       = 'b_tiktok_feed_failed_';
 	const PAUSED       = 'b_tiktok_feed_paused';
@@ -217,7 +218,7 @@ class Api {
 
 	// The stored answer is still new. A version before 1.1.3 stored no time: its answers are only shown while TikTok does not answer.
 	private function isNew( $stored ) {
-		return isset( $stored['fresh_until'] ) && $stored['fresh_until'] > time();
+		return is_array( $stored ) && isset( $stored['fresh_until'] ) && $stored['fresh_until'] > time();
 	}
 
 	// The mark of the last Clear Cache or Remove Authorization, as it was when this request started.
@@ -331,12 +332,14 @@ class Api {
 
 	// The video list from TikTok's response: at most $count videos and only the fields the plugin asks for, each sanitized for its type.
 	private function sanitizeVideos( $response, $count ) {
-		if ( ! isset( $response['data']['videos'] ) || ! is_array( $response['data']['videos'] ) ) {
+		// A stored value may be anything, also an object.
+		$data = is_array( $response ) && isset( $response['data'] ) ? $response['data'] : [];
+		if ( ! is_array( $data ) || ! isset( $data['videos'] ) || ! is_array( $data['videos'] ) ) {
 			return [];
 		}
 
 		$videos = [];
-		foreach ( array_slice( $response['data']['videos'], 0, $count ) as $video ) {
+		foreach ( array_slice( $data['videos'], 0, $count ) as $video ) {
 			$video = $this->sanitizeFields( $video, [
 				'id'              => 'digits',
 				'title'           => 'text',
@@ -350,7 +353,7 @@ class Api {
 			}
 		}
 
-		$paging = $this->sanitizeFields( $response['data'], [
+		$paging = $this->sanitizeFields( $data, [
 			'cursor'   => 'int',
 			'has_more' => 'bool',
 		] );
@@ -363,7 +366,8 @@ class Api {
 
 	// The profile from TikTok's response, sanitized in the same way.
 	private function sanitizeUserInfo( $response ) {
-		$user = $this->sanitizeFields( $response['data']['user'] ?? [], [
+		$data = is_array( $response ) && isset( $response['data'] ) ? $response['data'] : [];
+		$user = $this->sanitizeFields( is_array( $data ) && isset( $data['user'] ) ? $data['user'] : [], [
 			'avatar_url'        => 'url',
 			'display_name'      => 'text',
 			'bio_description'   => 'textarea',
@@ -500,20 +504,26 @@ class Api {
 		return $auth['auth'];
 	}
 
+	// The option holds a list with the tokens and a time.
+	private function isCopy( $copy ) {
+		return is_array( $copy ) && isset( $copy['auth'], $copy['expires'] ) && is_array( $copy['auth'] ) && is_scalar( $copy['expires'] );
+	}
+
 	// The copy in the option, if it can still be used.
 	private function readCopy() {
 		$copy = get_option( self::AUTH_OPTION );
+		if ( ! $this->isCopy( $copy ) ) {
+			return [];
+		}
 		$left = isset( $copy['expires'] ) ? (int) $copy['expires'] - time() : 0;
 		$auth = isset( $copy['auth'] ) ? $this->sanitizeAuth( $copy['auth'] ) : [];
 		if ( $left <= 0 || empty( $auth['refresh_token'] ) ) {
 			return [];
 		}
 		if ( empty( $copy['after_move'] ) && $this->hasMoved() ) {
-			// My Social Feeds has this account now and renews its tokens: the ones here are no longer needed.
-			$accounts = get_option( 'ttp_tiktok_accounts' );
-			if ( ! empty( $auth['open_id'] ) && isset( $accounts[ $auth['open_id'] ] ) ) {
-				delete_option( self::AUTH_OPTION );
-			}
+			// My Social Feeds ran since this account was connected and keeps the accounts now, or its user removed this one there. This copy
+			// is never used again.
+			delete_option( self::AUTH_OPTION );
 			return [];
 		}
 		return [
@@ -523,7 +533,7 @@ class Api {
 	}
 
 	// Once after each update: cleans the values that an older version stored as they came, and stores the copy of the tokens if there is
-	// none. Nothing is deleted, and every time limit stays. admin_init also runs for each request of a feed.
+	// none. Only the unused video list of version 1.0.0 is deleted, and every time limit stays. admin_init also runs for each request of a feed.
 	public function cleanOldRecords() {
 		global $wpdb;
 		// While another request gets a new token, its answer must not be overwritten: the next request does this.
@@ -538,6 +548,9 @@ class Api {
 		}
 		$stored = get_transient( self::USER_INFO );
 		$this->storeClean( self::USER_INFO, $stored, $this->sanitizeUserInfo( [ 'data' => $stored ] ), self::USER_KEEP );
+
+		// The video list of version 1.0.0 has no key in its name, so the search below does not find it. Nothing reads it.
+		delete_transient( self::FIRST_VIDEOS );
 
 		// Video lists of versions before 1.1.0. Nothing reads them, but some never expire.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- WordPress has no function that finds transients by a part of their name.
@@ -560,10 +573,17 @@ class Api {
 			$this->storeClean( self::ACCESS_TOKEN, $stored, is_scalar( $stored ) ? substr( sanitize_text_field( (string) $stored ), 0, 2048 ) : '', HOUR_IN_SECONDS );
 		}
 
+		// A copy that cannot be used is stored again below from the record of the tokens.
+		$copy = get_option( self::AUTH_OPTION );
+		if ( $copy && ! $this->isCopy( $copy ) ) {
+			delete_option( self::AUTH_OPTION );
+		}
+
 		$stored = $this->readAgain( self::AUTH_DATA );
-		if ( ! is_array( $stored ) ) {
+		if ( ! $stored ) {
 			return;
 		}
+		// Anything but a list of fields becomes an empty record.
 		$auth = $this->sanitizeAuth( $stored );
 		unset( $auth['access_token'] );
 		$this->storeClean( self::AUTH_DATA, $stored, $auth, self::CACHE_MAX );
@@ -666,7 +686,7 @@ class Api {
 			$this->connectFailed();
 			return;
 		}
-		if ( ! isset( $_GET['data'] ) ) {
+		if ( ! isset( $_GET['data'] ) || ! is_string( $_GET['data'] ) ) {
 			$this->connectFailed( true );
 			return;
 		}

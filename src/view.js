@@ -26,6 +26,9 @@ const start = () => {
 		} catch (e) {
 			return; // Broken settings of one feed must not stop the others.
 		}
+		if (!attributes || 'object' !== typeof attributes) {
+			return;
+		}
 		const id = feedsEl?.id;
 
 		createRoot(feedsEl).render(<>

@@ -119,7 +119,7 @@ Please report security bugs found in the source code of the Feeds for TikTok plu
 * Fix: The like, comment and view counts show on touch screens and with the keyboard.
 * Fix: The gallery background can be removed, and up to 12 columns can be chosen.
 * Fix: Data that an older version stored is cleaned once after the update.
-* Fix: Deleting a second copy of the plugin no longer ends in an error, and the data stays while another copy is installed.
+* Fix: Deleting a second copy of the plugin no longer ends in an error, and the data stays while another copy of version 1.2.0 or newer is installed. Next to an older copy, the connection stays only where that copy is active.
 * Fix: More theme colors and gradients show, such as light-dark(), nested var() and gradient presets. Blocks that already have such a color saved will look different.
 * Fix: The Videos Per Page slider asks for the videos once, after the last step.
 * Fix: On phones the picture and the name of the profile stay side by side, and the lightbox arrows are right in right-to-left languages.
@@ -267,7 +267,7 @@ The plugin's source code is public on GitHub: [b-tiktok-feeds](https://github.co
 
 The JavaScript and CSS in `build/` are compiled from the readable source in the `src/` folder of the public repository [github.com/bPlugins/b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) (tag `v1.2.0`). To build them yourself (Node.js 20 or newer):
 
-1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.2.0` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/35b497d28efe4dc308693da48592803bc8f5cde9) at tag `v3.2.1` (commit `35b497d`) into a folder named `bpl-tools` next to it.
+1. In an empty folder, clone [b-tiktok-feeds](https://github.com/bPlugins/b-tiktok-feeds) at tag `v1.2.0` into a folder named `b-tiktok-feed`, and the shared bPlugins editor library [bpl-tools](https://github.com/bPlugins/bpl-tools/tree/35b497d28efe4dc308693da48592803bc8f5cde9) into a folder named `bpl-tools` next to it. In that folder, run `git checkout 35b497d28efe4dc308693da48592803bc8f5cde9`.
 2. In the `bpl-tools` folder, run `npm install --omit=dev --legacy-peer-deps`.
 3. In the `b-tiktok-feed` folder, run `npm install --legacy-peer-deps`, then `npm run build`.
 

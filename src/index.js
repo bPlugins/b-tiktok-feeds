@@ -18,6 +18,11 @@ registerBlockType(metadata, {
 
 domReady(() => {
 	if (window.bTikTokFeedData?.connectFailed) {
-		wp.data.dispatch('core/notices')?.createErrorNotice(__('The TikTok account could not be connected. Please click Add TikTok Account again.', 'b-tiktok-feed'), { id: 'b-tiktok-feed-connect' });
+		const message = __('The TikTok account could not be connected. Please click Add TikTok Account again.', 'b-tiktok-feed');
+		wp.data.dispatch('core/notices')?.createErrorNotice(message, { id: 'b-tiktok-feed-connect' });
+		// The Customizer does not show the notices of the editor.
+		if (wp.customize?.notifications && wp.customize.Notification) {
+			wp.customize.notifications.add(new wp.customize.Notification('b-tiktok-feed-connect', { type: 'error', dismissible: true, message }));
+		}
 	}
 });
