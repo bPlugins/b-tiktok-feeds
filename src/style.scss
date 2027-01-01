@@ -76,7 +76,7 @@ $primaryColor: #4527a4;
 						height: 100%;
 						left: 0;
 						top: 0;
-						padding: 10px 0px 0px 10px;
+						padding: 10px 10px 0px;
 
 						p {
 							color: inherit;
@@ -326,6 +326,7 @@ $primaryColor: #4527a4;
 						white-space: pre-line;
 						width: 300px;
 						max-width: 100%;
+						overflow-wrap: anywhere;
 						margin: 0px;
 						text-align: center;
 					}

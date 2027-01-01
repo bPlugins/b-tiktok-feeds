@@ -162,6 +162,7 @@ module.exports = {
 		rules: [
 			...defaultConfig.module.rules,
 			{ test: /bpl-tools[\\/](Admin[\\/])?utils[\\/]icons\.js$/, enforce: 'pre', loader: require.resolve('./src/webpack/removeLockIcons.js') },
+			{ test: /bpl-tools[\\/]utils[\\/](common|options)\.js$/, enforce: 'pre', loader: require.resolve('./src/webpack/markPure.js') },
 			{ test: /bpl-tools[\\/]Components[\\/].*\.js$/, enforce: 'pre', loader: require.resolve('./src/webpack/markPopovers.js') }
 		]
 	},

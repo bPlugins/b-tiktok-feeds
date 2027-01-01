@@ -42,7 +42,8 @@ const Feeds = (props) => {
 	const focusFrom = useRef(null);
 
 	// In the editor the block is in a frame: its width counts, so the Mobile preview shows its own number of videos.
-	const [frameWidth, setFrameWidth] = useState(0);
+	// null: not read yet, 0: no frame.
+	const [frameWidth, setFrameWidth] = useState(isBackend ? null : 0);
 	const screenSize = frameWidth || window?.innerWidth;
 	const device = screenSize <= 576 ? 'mobile' : (screenSize <= 768 ? 'tablet' : 'desktop');
 	const count = deviceNumbers(videosLists, defaults.videosLists.default, 20)[device];
@@ -52,7 +53,11 @@ const Feeds = (props) => {
 
 	useEffect(() => {
 		const view = isBackend && isAuthorized ? gridRef.current?.ownerDocument?.defaultView : null;
-		if (!view || view === window) {
+		if (!view) {
+			return undefined;
+		}
+		if (view === window) {
+			setFrameWidth(0);
 			return undefined;
 		}
 		const read = () => setFrameWidth(view.innerWidth);
@@ -99,7 +104,8 @@ const Feeds = (props) => {
 	};
 
 	useEffect(() => {
-		if (!isAuthorized) {
+		// In the editor, wait for the width of the frame: it tells how many videos to ask for.
+		if (!isAuthorized || null === frameWidth) {
 			return undefined;
 		}
 		if (!isLoaded.current) {
@@ -110,7 +116,7 @@ const Feeds = (props) => {
 		// Only in the editor: "Videos Per Page" is a slider, so wait for its last step.
 		const timer = setTimeout(() => fetchData(false, true), 500);
 		return () => clearTimeout(timer);
-	}, [refreshKey, videosLists, isAuthorized, isBackend ? device : '']);
+	}, [refreshKey, videosLists, isAuthorized, isBackend ? device : '', null === frameWidth]);
 
 	// The keyboard focus moves from Load More to the first new video.
 	useEffect(() => {
