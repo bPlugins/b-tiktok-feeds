@@ -3,10 +3,11 @@ import { alignment, box, color, colorsCSS, cssId, length } from './Const/sanitiz
 
 const defaults = metadata.attributes;
 
-const Style = ({ attributes, id }) => {
+// scope: a selector for this one feed. Without it, the id counts.
+const Style = ({ attributes, id, scope }) => {
 	const { profilebgColor, profileAlignment, profilePadding, columnGap, rowGap, displayNameColor, btnPadding, layoutColors, sharebtnColors, sharebtnHoverColors, countNumColor, TextColor, bioColor, loadMoreBtnColors, viewLoadBtnPadding, loadMoreBtnHoverColors } = attributes;
 
-	const mainEl = `#${cssId(id)}`;
+	const mainEl = scope || `#${cssId(id)}`;
 	const profile = `${mainEl} .ttptiktok .ttpProfile .btiktokUserProfileInfo`;
 
 	return <style dangerouslySetInnerHTML={{

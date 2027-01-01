@@ -30,9 +30,12 @@ const start = () => {
 			return;
 		}
 		const id = feedsEl?.id;
+		// Its own new class, as typed HTML can carry the id of another feed or of the whole page area. :is() keeps the weight of an id.
+		const own = `btiktokFeed-${Math.random().toString(36).slice(2, 10)}`;
+		feedsEl.classList.add(own);
 
 		createRoot(feedsEl).render(<>
-			<Style attributes={attributes} id={id} />
+			<Style attributes={attributes} id={id} scope={`:is(#${own}, .${own})`} />
 			<Feeds attributes={attributes} isBackend={false} react={{ useEffect, useRef, useState }} />
 		</>);
 
